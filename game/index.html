@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Lu Ge &amp; Lu Mei: The Orange Cottage Escape · 噜哥噜妹密室逃脱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#3a2418;--paper:#fff8ec;--peach:#ffb26b;--orange:#f47c20;--coral:#ff6b6b;
+  --teal:#14655e;--teal2:#0d4a45;--plum:#2b1b3d;--gold:#ffc93c;--pink:#ffb7c9;
+  --shadow:0 18px 50px rgba(20,8,30,.45);
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Nunito","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+  min-height:100vh;
+  background:
+    radial-gradient(900px 500px at 15% -10%,#7a3b69 0%,transparent 60%),
+    radial-gradient(900px 600px at 110% 10%,#b4532a 0%,transparent 55%),
+    linear-gradient(160deg,#241436 0%,#3a1f4d 45%,#57284a 100%);
+  padding:14px 12px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(255,220,180,.16) 1.2px,transparent 1.3px);background-size:26px 26px}
+.wrap{max-width:1080px;margin:0 auto;position:relative}
+/* ---------- HUD ---------- */
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,248,236,.94);border:2px solid rgba(58,36,24,.12);
+  border-radius:999px;padding:7px 14px;font-weight:900;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:38px}
+.pill svg{width:18px;height:18px;flex:none}
+.pill.timer{font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.pill.timer.penalty{animation:penalty .6s}
+@keyframes penalty{0%{background:#ffd9d9;transform:scale(1.08)}100%{transform:scale(1)}}
+.hud .spacer{flex:1}
+.hbtn{cursor:pointer;border:2px solid rgba(58,36,24,.12);background:rgba(255,248,236,.94);color:var(--ink);
+  border-radius:999px;padding:7px 14px;font:inherit;font-weight:900;font-size:14px;min-height:38px;
+  display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:transform .15s,background .15s}
+.hbtn:hover{transform:translateY(-1px);background:#fff}
+.hbtn:active{transform:scale(.96)}
+.hbtn.hint{background:linear-gradient(180deg,#ffd76e,#ffb52e);border-color:#c47b12}
+.hbtn .zh{font-size:12px;opacity:.65;font-weight:800}
+/* ---------- Stage ---------- */
+.stage-card{background:linear-gradient(180deg,#fff3df,#ffe3c2);border-radius:26px;padding:10px;box-shadow:var(--shadow);
+  border:3px solid rgba(255,255,255,.35)}
+.stage{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:800/500;background:#2b1b3d;
+  box-shadow:inset 0 0 0 2px rgba(58,36,24,.25),inset 0 -30px 60px rgba(0,0,0,.25)}
+.scene{position:absolute;inset:-2%;width:104%;height:104%;opacity:0;pointer-events:none;
+  transition:opacity .55s ease,transform .8s ease;transform:scale(1.04)}
+.scene.active{opacity:1;transform:scale(1)}
+.scene svg{width:100%;height:100%;display:block}
+.stage .vignette{position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(30,10,40,.38) 100%)}
+.stage .sunwash{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:soft-light;
+  background:linear-gradient(115deg,rgba(255,190,90,.9),transparent 55%)}
+.dust{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff6d8,transparent 70%);
+  pointer-events:none;z-index:6;animation:drift linear infinite;opacity:.7}
+@keyframes drift{0%{transform:translateY(10px) translateX(0);opacity:0}15%{opacity:.75}85%{opacity:.6}100%{transform:translateY(-70px) translateX(18px);opacity:0}}
+.objective{position:absolute;top:10px;left:10px;z-index:8;max-width:min(78%,520px);
+  background:rgba(43,27,61,.78);color:#ffeeda;border:1.5px solid rgba(255,201,60,.55);border-radius:14px;
+  padding:7px 12px;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.objective .lab{font-size:10.5px;font-weight:900;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase}
+.objective .txt{font-weight:900;font-size:14.5px;line-height:1.25}
+.objective .txt .zh{display:block;font-size:12px;opacity:.75;font-weight:800}
+.roomname{position:absolute;top:10px;right:10px;z-index:8;background:rgba(255,248,236,.92);border-radius:999px;
+  padding:6px 14px;font-family:"Baloo 2","PingFang SC",sans-serif;font-weight:800;font-size:15px;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);border:2px solid rgba(58,36,24,.1)}
+.roomname .zh{opacity:.6;font-size:12.5px;margin-left:5px}
+/* hotspots */
+.hotspot{position:absolute;z-index:9;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;
+  border:none;background:transparent;cursor:pointer;padding:0}
+.hotspot::before{content:"";position:absolute;inset:13px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff8d6,#ffc93c 65%,#f59e0b);
+  box-shadow:0 0 0 2.5px rgba(255,255,255,.9),0 3px 10px rgba(0,0,0,.45);transition:transform .15s}
+.hotspot::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2.5px solid rgba(255,201,60,.85);
+  animation:ring 2.2s ease-out infinite}
+@keyframes ring{0%{transform:scale(.55);opacity:.95}70%{opacity:.25}100%{transform:scale(1.25);opacity:0}}
+.hotspot:hover::before,.hotspot:focus-visible::before{transform:scale(1.3)}
+.hotspot .tip{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translate(-50%,4px);white-space:nowrap;
+  background:rgba(43,27,61,.92);color:#ffeeda;font-weight:900;font-size:12.5px;padding:4px 10px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.18s}
+.hotspot:hover .tip,.hotspot:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.hotspot.done::before{background:radial-gradient(circle at 35% 30%,#eaffea,#8fe3a8 65%,#3fae62)}
+.hotspot.done::after{border-color:rgba(143,227,168,.8)}
+body.no-dots .hotspot::before,body.no-dots .hotspot::after{opacity:0}
+body.no-dots .hotspot:hover::before{opacity:1}
+/* characters */
+.cast{position:absolute;left:1.5%;bottom:0;z-index:7;display:flex;align-items:flex-end;pointer-events:none;
+  filter:drop-shadow(0 10px 10px rgba(30,10,20,.4))}
+.cast .ch{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.cast .ch.mei{animation-delay:-1.3s;margin-left:-26px}
+.cast svg{display:block}
+.cast .ge svg{height:clamp(104px,19vw,168px);width:auto}
+.cast .mei svg{height:clamp(88px,16vw,142px);width:auto}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
+.cast.celebrate .ch{animation:hop .45s ease-in-out 6}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px) rotate(-3deg)}70%{transform:translateY(-4px) rotate(3deg)}}
+.cast .shadow{position:absolute;bottom:2px;left:8%;right:8%;height:14px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(20,5,20,.45),transparent 70%)}
+/* room nav */
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.room-btn{cursor:pointer;border:2.5px solid rgba(58,36,24,.14);background:linear-gradient(180deg,#fffaf0,#ffe9cf);
+  border-radius:16px;padding:8px 4px 7px;font:inherit;font-weight:900;color:var(--ink);min-height:52px;
+  display:flex;flex-direction:column;align-items:center;gap:0;transition:.18s;position:relative}
+.room-btn .en{font-family:"Baloo 2","PingFang SC",sans-serif;font-size:15.5px;line-height:1.15}
+.room-btn .zh{font-size:11.5px;opacity:.6}
+.room-btn:hover{transform:translateY(-2px)}
+.room-btn.active{background:linear-gradient(180deg,#ffb26b,#f47c20);color:#fff;border-color:#b45309;
+  box-shadow:0 8px 20px rgba(244,124,32,.45)}
+.room-btn.active .zh{opacity:.85}
+.room-btn .lock{position:absolute;top:5px;right:7px;width:15px;height:15px;opacity:.75}
+.room-btn.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* dialogue */
+.dialogue{display:flex;gap:12px;align-items:flex-start;background:rgba(255,248,236,.97);border-radius:18px;
+  padding:12px 16px 12px 12px;margin-top:10px;box-shadow:0 10px 26px rgba(0,0,0,.3);border:2.5px solid rgba(255,178,107,.6);
+  min-height:84px;position:relative}
+.dialogue .ava{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#fff3d6,#ffd9a0);border:2.5px solid var(--peach)}
+.dialogue .ava svg{width:100%;height:100%;transform:translateY(6px) scale(1.25)}
+.dialogue .who{font-family:"Baloo 2","PingFang SC",sans-serif;font-weight:800;font-size:14px;color:var(--orange)}
+.dialogue .who .zh{color:#b07a4a;font-size:12px;margin-left:4px}
+.dialogue .line{font-size:16.5px;font-weight:800;line-height:1.35}
+.dialogue .line-zh{font-size:13.5px;font-weight:700;color:#8a6a52;line-height:1.35;margin-top:1px}
+.dialogue .caret{position:absolute;right:14px;bottom:10px;color:var(--orange);font-weight:900;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.15}}
+/* inventory */
+.inventory{display:flex;align-items:stretch;gap:8px;margin-top:10px;background:rgba(43,27,61,.55);
+  border:2px solid rgba(255,201,60,.35);border-radius:18px;padding:9px 12px;backdrop-filter:blur(4px)}
+.inventory .bag-lab{flex:none;display:flex;flex-direction:column;justify-content:center;color:#ffeeda;
+  font-family:"Baloo 2",sans-serif;font-weight:800;font-size:13px;line-height:1.15;padding-right:2px}
+.inventory .bag-lab .zh{font-size:11px;opacity:.7;font-family:"Nunito",sans-serif}
+.slots{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1}
+.slot{width:58px;height:58px;border-radius:15px;border:2.5px dashed rgba(255,238,218,.35);
+  background:rgba(255,248,236,.08);display:grid;place-items:center;position:relative}
+.slot.filled{border-style:solid;border-color:rgba(255,201,60,.75);background:linear-gradient(180deg,#fffaf0,#ffe9cf);
+  cursor:pointer;transition:.15s;padding:4px}
+.slot.filled:hover{transform:translateY(-3px)}
+.slot.filled.selected{border-color:#fff;box-shadow:0 0 0 3px var(--gold),0 10px 22px rgba(255,180,40,.55);transform:translateY(-4px) scale(1.06)}
+.slot svg{width:44px;height:44px;pointer-events:none}
+.slot .nm{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:rgba(43,27,61,.92);color:#ffeeda;font-size:10px;font-weight:900;padding:1.5px 7px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.15s;z-index:3}
+.slot.filled:hover .nm,.slot.filled.selected .nm{opacity:1;bottom:calc(100% + 5px)}
+.slot.pulse{animation:slotpulse .7s ease-in-out 3}
+@keyframes slotpulse{50%{box-shadow:0 0 0 5px rgba(255,201,60,.9);transform:translateY(-4px)}}
+.sel-note{flex:none;align-self:center;color:#ffeeda;font-weight:800;font-size:12.5px;max-width:150px;line-height:1.3}
+.sel-note b{color:var(--gold)}
+/* overlays / modal */
+.overlay{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;
+  background:rgba(24,10,36,.68);backdrop-filter:blur(5px)}
+.overlay.open{display:grid}
+.modal{background:linear-gradient(180deg,#fffaf0,#ffeeda);border-radius:24px;border:3px solid rgba(255,178,107,.8);
+  box-shadow:0 30px 70px rgba(0,0,0,.55);max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;
+  padding:22px 22px 20px;animation:pop .32s cubic-bezier(.2,1.6,.4,1);position:relative}
+@keyframes pop{from{transform:scale(.82) translateY(16px);opacity:0}}
+.modal h2{font-family:"Baloo 2","PingFang SC",sans-serif;margin:0 0 4px;font-size:26px;line-height:1.15}
+.modal h2 .zh{display:block;font-size:15px;color:#b07a4a}
+.modal p{font-weight:700;line-height:1.5;margin:8px 0}
+.modal p .zh{display:block;color:#8a6a52;font-size:13.5px}
+.modal .x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:2px solid rgba(58,36,24,.15);
+  background:#fff;font-size:17px;font-weight:900;cursor:pointer;color:var(--ink)}
+.big-btn{cursor:pointer;border:none;border-radius:999px;padding:13px 30px;font:inherit;font-weight:900;font-size:17px;
+  color:#fff;background:linear-gradient(180deg,#ff9a3c,#f47c20);box-shadow:0 10px 24px rgba(244,124,32,.5),inset 0 -3px 0 rgba(0,0,0,.18);
+  transition:.15s;min-height:50px}
+.big-btn:hover{transform:translateY(-2px) scale(1.02)}
+.big-btn:active{transform:scale(.97)}
+.big-btn:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed;transform:none}
+.ghost-btn{cursor:pointer;border:2.5px solid rgba(58,36,24,.2);background:#fff;border-radius:999px;padding:11px 22px;
+  font:inherit;font-weight:900;font-size:15px;color:var(--ink);min-height:48px;transition:.15s}
+.ghost-btn:hover{transform:translateY(-1px)}
+.closeup-art{display:grid;place-items:center;margin:6px 0 4px}
+.closeup-art .disc{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 32%,#fff8e6,#ffd9a0 70%,#ffb26b);
+  border:3px solid rgba(244,124,32,.45);box-shadow:inset 0 -14px 30px rgba(244,124,32,.3),0 14px 30px rgba(180,90,20,.3)}
+.closeup-art .disc svg{width:122px;height:122px;animation:floaty 2.6s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-7px) rotate(-2deg)}}
+/* keypad */
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center;margin:14px 0 6px}
+.key{height:60px;border-radius:16px;border:2.5px solid rgba(58,36,24,.16);background:linear-gradient(180deg,#fff,#ffeeda);
+  font:inherit;font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:800;cursor:pointer;color:var(--ink);
+  box-shadow:0 5px 0 rgba(58,36,24,.18);transition:.1s}
+.key:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(58,36,24,.18)}
+.code-display{display:flex;gap:10px;justify-content:center;margin:10px 0 2px}
+.code-display .d{width:52px;height:62px;border-radius:14px;background:#2b1b3d;color:var(--gold);display:grid;place-items:center;
+  font-family:"Baloo 2",sans-serif;font-size:32px;font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,201,60,.5)}
+.code-display.shake{animation:shake .45s}
+.symbols{display:flex;gap:14px;justify-content:center;margin:16px 0 8px;flex-wrap:wrap}
+.sym-btn{width:96px;height:104px;border-radius:20px;border:3px solid rgba(58,36,24,.16);cursor:pointer;
+  background:linear-gradient(180deg,#fff,#ffeeda);font:inherit;font-weight:900;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.15s;
+  box-shadow:0 6px 0 rgba(58,36,24,.16)}
+.sym-btn svg{width:56px;height:56px}
+.sym-btn:hover{transform:translateY(-3px)}
+.sym-btn:active{transform:translateY(3px)}
+.seq-dots{display:flex;gap:9px;justify-content:center;margin:8px 0}
+.seq-dots i{width:16px;height:16px;border-radius:50%;border:2.5px solid #d8b98f;background:#fff}
+.seq-dots i.on{background:var(--gold);border-color:#c47b12;box-shadow:0 0 12px rgba(255,201,60,.8)}
+.note-paper{background:linear-gradient(180deg,#fffdf4,#fdf0d2);border:2px solid #e8cf9e;border-radius:6px 18px 8px 16px;
+  padding:18px 20px;box-shadow:0 12px 26px rgba(120,80,20,.25);transform:rotate(-1.2deg);margin:12px 2px;
+  font-family:"Baloo 2","PingFang SC",sans-serif;font-size:18px;line-height:1.55}
+.note-paper .zh{color:#8a6a52;font-size:14.5px}
+.journal-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:9px}
+.journal-list li{background:#fff;border:2px solid rgba(255,178,107,.55);border-radius:14px;padding:10px 14px;font-weight:800;line-height:1.4}
+.journal-list li .zh{display:block;color:#8a6a52;font-size:13px}
+.journal-list li.empty{opacity:.65;text-align:center}
+/* door modal */
+.door-art{display:grid;place-items:center;margin:8px 0}
+.door-frame{width:210px;height:270px;border-radius:105px 105px 14px 14px;position:relative;
+  background:linear-gradient(180deg,#8a5a33,#6e4423);border:6px solid #54331a;box-shadow:inset 0 0 0 4px rgba(255,220,160,.35),0 18px 36px rgba(90,50,10,.4)}
+.door-frame::before{content:"";position:absolute;inset:14px;border-radius:90px 90px 10px 10px;
+  border:3px solid rgba(255,220,160,.4)}
+.gem-slot{position:absolute;width:56px;height:56px;border-radius:50%;border:3px dashed rgba(255,238,218,.75);
+  background:rgba(30,15,5,.55);cursor:pointer;display:grid;place-items:center;padding:3px;transition:.15s}
+.gem-slot svg{width:42px;height:42px}
+.gem-slot:hover{transform:scale(1.1)}
+.gem-slot.filled{border-style:solid;border-color:var(--gold);background:radial-gradient(circle,#fff3c4,#ffb52e);
+  box-shadow:0 0 26px rgba(255,201,60,.95);cursor:default}
+.key-slot{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;
+  border:3px dashed rgba(255,238,218,.75);background:rgba(30,15,5,.55);cursor:pointer;display:grid;place-items:center;padding:4px}
+.key-slot svg{width:46px;height:46px}
+.key-slot.filled{border-style:solid;border-color:var(--gold);background:radial-gradient(circle,#fff3c4,#ffb52e);
+  box-shadow:0 0 26px rgba(255,201,60,.95)}
+/* start / win */
+.start-card{max-width:640px;text-align:center;padding:0;overflow-y:auto}
+.start-hero{position:relative;padding:26px 22px 0;
+  background:linear-gradient(180deg,#ffd9ec 0%,#ffb7c9 34%,#ffd9a0 68%,#fff3df 100%)}
+.start-hero .sun{position:absolute;top:14px;right:16px;width:56px;height:56px;z-index:0;opacity:.9;border-radius:50%;
+  background:radial-gradient(circle,#fff6c9,#ffc93c 70%);box-shadow:0 0 44px 14px rgba(255,201,60,.65)}
+ .start-hero h1{position:relative;z-index:1;font-family:"Baloo 2","PingFang SC",sans-serif;font-size:clamp(30px,6.4vw,44px);line-height:1.08;margin:8px 0 2px;color:#4a2410;
+  text-shadow:0 2px 0 rgba(255,255,255,.65)}
+.start-hero h1 .zh{display:block;font-size:clamp(17px,3.6vw,22px);color:#9a4a12;letter-spacing:2px;margin-top:4px}
+.start-hero .tag{font-weight:900;color:#7a3b12;font-size:15px;position:relative;z-index:1;padding:0 64px}
+.start-cast{display:flex;justify-content:center;align-items:flex-end;margin-top:6px;position:relative;z-index:2}
+.start-cast .ch{animation:bob 2.6s ease-in-out infinite}
+.start-cast .mei{animation-delay:-1.3s;margin-left:-18px}
+.start-cast .ge svg{height:clamp(150px,30vw,205px);width:auto;display:block}
+.start-cast .mei svg{height:clamp(128px,26vw,176px);width:auto;display:block}
+.petal{position:absolute;border-radius:80% 0 80% 0;background:rgba(255,183,201,.9);pointer-events:none;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-16px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(240px) translateX(-38px) rotate(300deg);opacity:0}}
+.start-body{padding:16px 24px 24px}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 18px;text-align:left}
+.howto div{background:#fff;border:2px solid rgba(255,178,107,.6);border-radius:15px;padding:10px 12px;font-weight:800;font-size:13.5px;line-height:1.4}
+.howto div b{display:block;font-family:"Baloo 2",sans-serif;color:var(--orange);font-size:14.5px}
+.howto div .zh{color:#8a6a52;font-size:12px}
+.win-card{text-align:center;max-width:560px}
+.stars{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.stars svg{width:56px;height:56px;filter:drop-shadow(0 6px 12px rgba(200,140,0,.45))}
+.stars .off{opacity:.22;filter:grayscale(1)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat-grid div{background:#fff;border:2px solid rgba(255,178,107,.6);border-radius:15px;padding:11px 6px}
+.stat-grid b{display:block;font-family:"Baloo 2",sans-serif;font-size:23px;color:var(--orange)}
+.stat-grid span{font-size:12px;font-weight:900;color:#8a6a52}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);z-index:80;background:rgba(43,27,61,.95);color:#ffeeda;font-weight:900;
+  padding:12px 22px;border-radius:999px;border:2px solid rgba(255,201,60,.6);box-shadow:0 16px 36px rgba(0,0,0,.5);
+  transition:transform .4s cubic-bezier(.2,1.4,.4,1);max-width:92vw;text-align:center;font-size:15px}
+.toast.show{transform:translate(-50%,0)}
+.fly{position:fixed;z-index:90;width:52px;height:52px;pointer-events:none;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));transition:all .75s cubic-bezier(.3,-0.1,.3,1)}
+.spark{position:fixed;z-index:89;width:9px;height:9px;border-radius:50%;pointer-events:none}
+#confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
+.st{display:none}.st.on{display:block}
+.flame{transform-origin:center bottom;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scaleY(.92) skewX(-2deg)}to{transform:scaleY(1.08) skewX(2.5deg)}}
+.pendulum{transform-origin:400px 92px;animation:swing 2s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+.spin-slow{transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sway{transform-origin:bottom center;animation:sway 3.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@media (max-width:640px){
+  body{padding:10px 8px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .stage-card{padding:6px;border-radius:20px}
+  .objective .txt{font-size:12.5px}.objective{max-width:66%}
+  .roomname{font-size:12.5px;padding:5px 10px}
+  .room-btn .en{font-size:12.5px}.room-btn .zh{font-size:10.5px}
+  .dialogue .line{font-size:15px}.dialogue .ava{width:48px;height:48px}
+  .slot{width:50px;height:50px}.slot svg{width:38px;height:38px}
+  .sel-note{display:none}
+  .howto{grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px}
+  .howto div{padding:8px 7px;font-size:11.5px}
+  .howto div b{font-size:12px}
+  .howto div .zh{display:block;font-size:10.5px}
+  .start-hero{padding:16px 14px 0}
+  .start-hero .tag{font-size:12.5px;padding:0 46px}
+  .start-hero .sun{width:42px;height:42px;top:10px;right:10px}
+  .start-cast .ge svg{height:118px}
+  .start-cast .mei svg{height:102px}
+  .start-body{padding:10px 16px 16px}
+  .start-body p{font-size:14px;margin:4px 0}
+  .keypad{grid-template-columns:repeat(3,64px)}
+  .hotspot{width:42px;height:42px}
+  .pill{font-size:13.5px;padding:6px 11px}
+  .hbtn{font-size:13px;padding:6px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<!-- ======== character symbols (Lu Ge & Lu Mei, no tails) ======== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<radialGradient id="skinG" cx="42%" cy="30%" r="80%">
+  <stop offset="0%" stop-color="#ffe066"/><stop offset="55%" stop-color="#ffc61a"/><stop offset="100%" stop-color="#f5a623"/>
+</radialGradient>
+<radialGradient id="snoutG" cx="50%" cy="35%" r="75%">
+  <stop offset="0%" stop-color="#ffedb0"/><stop offset="100%" stop-color="#ffd34d"/>
+</radialGradient>
+<linearGradient id="shortsG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#ff9a3c"/><stop offset="100%" stop-color="#ef6c0a"/>
+</linearGradient>
+<linearGradient id="topG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#ffe3ec"/><stop offset="100%" stop-color="#ffb7c9"/>
+</linearGradient>
+<linearGradient id="creamG" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#fffaf0"/><stop offset="100%" stop-color="#ffe8c9"/>
+</linearGradient>
+
+<symbol id="luGe" viewBox="0 0 200 228">
+  <ellipse cx="72" cy="216" rx="20" ry="9" fill="#f5a623"/>
+  <ellipse cx="130" cy="216" rx="20" ry="9" fill="#f5a623"/>
+  <rect x="58" y="192" width="26" height="22" rx="11" fill="url(#skinG)"/>
+  <rect x="118" y="192" width="26" height="22" rx="11" fill="url(#skinG)"/>
+  <path d="M42 148 Q40 198 66 202 L94 202 L100 178 L106 202 L134 202 Q160 198 158 148 Q100 134 42 148Z" fill="url(#shortsG)"/>
+  <path d="M42 148 Q100 134 158 148 L156 160 Q100 147 44 160Z" fill="#d95d06" opacity=".55"/>
+  <ellipse cx="100" cy="128" rx="60" ry="42" fill="url(#skinG)"/>
+  <ellipse cx="100" cy="140" rx="38" ry="28" fill="#ffd34d" opacity=".8"/>
+  <path d="M46 112 Q18 128 24 152 Q28 166 42 162 Q54 158 54 134Z" fill="url(#skinG)"/>
+  <path d="M154 112 Q182 128 176 152 Q172 166 158 162 Q146 158 146 134Z" fill="url(#skinG)"/>
+  <circle cx="34" cy="156" r="13" fill="url(#skinG)"/>
+  <circle cx="166" cy="156" r="13" fill="url(#skinG)"/>
+  <path d="M52 104 L148 158" stroke="#8fce62" stroke-width="9" stroke-linecap="round"/>
+  <g>
+    <circle cx="86" cy="160" r="27" fill="#fffaf0" stroke="#e8dcc4" stroke-width="2"/>
+    <g fill="#f3e3bd"><circle cx="64" cy="146" r="4"/><circle cx="74" cy="136" r="4"/><circle cx="90" cy="134" r="4"/><circle cx="104" cy="142" r="4"/><circle cx="108" cy="158" r="4"/><circle cx="62" cy="162" r="4"/></g>
+    <circle cx="77" cy="156" r="4.6" fill="#2b1b3d"/><circle cx="95" cy="156" r="4.6" fill="#2b1b3d"/>
+    <circle cx="78.6" cy="154.4" r="1.6" fill="#fff"/><circle cx="96.6" cy="154.4" r="1.6" fill="#fff"/>
+    <ellipse cx="86" cy="166" rx="6" ry="4.4" fill="#ff8fa3"/>
+    <circle cx="68" cy="166" r="4.5" fill="#ffc9d4" opacity=".85"/><circle cx="104" cy="166" r="4.5" fill="#ffc9d4" opacity=".85"/>
+  </g>
+  <circle cx="34" cy="62" r="15" fill="url(#skinG)"/><circle cx="34" cy="62" r="7.5" fill="#ffb26b"/>
+  <circle cx="166" cy="62" r="15" fill="url(#skinG)"/><circle cx="166" cy="62" r="7.5" fill="#ffb26b"/>
+  <ellipse cx="100" cy="74" rx="72" ry="62" fill="url(#skinG)"/>
+  <ellipse cx="100" cy="98" rx="52" ry="34" fill="url(#snoutG)"/>
+  <ellipse cx="84" cy="92" rx="5" ry="7" fill="#d98a12"/>
+  <ellipse cx="116" cy="92" rx="5" ry="7" fill="#d98a12"/>
+  <circle cx="66" cy="66" r="13" fill="#fff"/><circle cx="134" cy="66" r="13" fill="#fff"/>
+  <circle cx="68" cy="68" r="7.6" fill="#241433"/><circle cx="132" cy="68" r="7.6" fill="#241433"/>
+  <circle cx="71" cy="64.5" r="2.8" fill="#fff"/><circle cx="135" cy="64.5" r="2.8" fill="#fff"/>
+  <path d="M52 48 Q66 40 80 47" stroke="#b96f08" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <path d="M120 47 Q134 40 148 48" stroke="#b96f08" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <path d="M82 112 Q100 130 118 112 Q114 128 100 129 Q86 128 82 112Z" fill="#8a3b12"/>
+  <path d="M90 122 Q100 118 110 122 Q106 128 100 128 Q94 128 90 122Z" fill="#ff8fa3"/>
+  <circle cx="44" cy="96" r="10" fill="#ffb26b" opacity=".75"/><circle cx="156" cy="96" r="10" fill="#ffb26b" opacity=".75"/>
+  <circle cx="100" cy="14" r="17" fill="#f47c20"/>
+  <circle cx="93" cy="8" r="5.5" fill="#ffb26b"/>
+  <path d="M100 0 Q108 -8 116 -4 Q110 4 101 3Z" fill="#57a639"/>
+</symbol>
+
+<symbol id="luMei" viewBox="0 0 200 228">
+  <ellipse cx="74" cy="216" rx="19" ry="9" fill="#fff3df" stroke="#e8cf9e" stroke-width="2"/>
+  <ellipse cx="128" cy="216" rx="19" ry="9" fill="#fff3df" stroke="#e8cf9e" stroke-width="2"/>
+  <rect x="60" y="190" width="25" height="23" rx="11" fill="url(#skinG)"/>
+  <rect x="117" y="190" width="25" height="23" rx="11" fill="url(#skinG)"/>
+  <path d="M44 146 Q38 186 58 196 Q72 202 84 194 Q92 204 100 196 Q108 204 116 194 Q128 202 142 196 Q162 186 156 146 Q100 134 44 146Z" fill="url(#creamG)" stroke="#f0d9ae" stroke-width="2"/>
+  <path d="M52 150 Q56 178 66 190 M148 150 Q144 178 134 190" stroke="#f0d9ae" stroke-width="3" fill="none"/>
+  <path d="M54 104 Q100 92 146 104 L152 150 Q100 138 48 150Z" fill="url(#topG)"/>
+  <path d="M54 104 Q100 92 146 104 L147 114 Q100 103 53 114Z" fill="#fff" opacity=".8"/>
+  <g><circle cx="86" cy="130" r="7" fill="#e63950"/><circle cx="100" cy="136" r="7" fill="#e63950"/>
+     <path d="M86 124 Q94 112 104 110 M100 130 Q100 118 104 110" stroke="#57a639" stroke-width="3" fill="none"/>
+     <circle cx="83.5" cy="127.5" r="2.2" fill="#ffb7c9"/><circle cx="97.5" cy="133.5" r="2.2" fill="#ffb7c9"/></g>
+  <path d="M50 110 Q22 126 28 150 Q32 164 46 160 Q58 156 58 132Z" fill="url(#skinG)"/>
+  <path d="M150 110 Q178 126 172 150 Q168 164 154 160 Q142 156 142 132Z" fill="url(#skinG)"/>
+  <circle cx="38" cy="154" r="12.5" fill="url(#skinG)"/>
+  <circle cx="162" cy="154" r="12.5" fill="url(#skinG)"/>
+  <circle cx="36" cy="66" r="14" fill="url(#skinG)"/><circle cx="164" cy="66" r="14" fill="url(#skinG)"/>
+  <ellipse cx="100" cy="78" rx="69" ry="59" fill="url(#skinG)"/>
+  <ellipse cx="100" cy="101" rx="50" ry="32" fill="url(#snoutG)"/>
+  <ellipse cx="85" cy="95" rx="4.6" ry="6.4" fill="#d98a12"/>
+  <ellipse cx="115" cy="95" rx="4.6" ry="6.4" fill="#d98a12"/>
+  <circle cx="68" cy="70" r="12.5" fill="#fff"/><circle cx="132" cy="70" r="12.5" fill="#fff"/>
+  <circle cx="70" cy="72" r="7.2" fill="#241433"/><circle cx="130" cy="72" r="7.2" fill="#241433"/>
+  <circle cx="73" cy="68.5" r="2.7" fill="#fff"/><circle cx="133" cy="68.5" r="2.7" fill="#fff"/>
+  <path d="M55 58 l-7 -5 M60 53 l-4 -7 M145 58 l7 -5 M140 53 l4 -7" stroke="#241433" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M86 116 Q100 127 114 116" stroke="#8a3b12" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <circle cx="46" cy="99" r="10.5" fill="#ff9eb5" opacity=".85"/><circle cx="154" cy="99" r="10.5" fill="#ff9eb5" opacity=".85"/>
+  <g fill="#fffaf0" stroke="#f0d9ae" stroke-width="1.6">
+    <circle cx="42" cy="46" r="14"/><circle cx="60" cy="33" r="15"/><circle cx="82" cy="26" r="15"/>
+    <circle cx="105" cy="25" r="15"/><circle cx="128" cy="30" r="15"/><circle cx="147" cy="40" r="14"/><circle cx="158" cy="54" r="12"/>
+  </g>
+  <g transform="rotate(-14 118 18)">
+    <path d="M88 20 A30 30 0 0 1 148 20Z" fill="#fff3df"/>
+    <path d="M94 20 A24 24 0 0 1 142 20Z" fill="#f47c20"/>
+    <path d="M118 20 L104 3 M118 20 L118 -3 M118 20 L132 3" stroke="#fff3df" stroke-width="3.4"/>
+  </g>
+  <path d="M122 2 Q128 -10 140 -10 Q138 2 126 5Z" fill="#57a639"/>
+  <path d="M118 3 Q110 -8 100 -7 Q104 4 114 6Z" fill="#7cc24a"/>
+</symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+  <!-- HUD -->
+  <div class="hud">
+    <span class="pill timer" id="timerPill" aria-label="Timer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f47c20" stroke-width="2.4"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+      <span id="timer">00:00</span>
+    </span>
+    <span class="pill" id="charmPill" title="Charms found">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="#f47c20"/><path d="M12 5 Q15 1 19 2 Q17 6 13 6Z" fill="#57a639"/></svg>
+      <span id="charmCount">0 / 3</span>
+    </span>
+    <span class="spacer"></span>
+    <button class="hbtn hint" id="hintBtn">✧ <span id="hintLab">Hint</span><span class="zh">提示 +0:30</span></button>
+    <button class="hbtn" id="journalBtn">☰ <span id="journalLab">Clues</span><span class="zh">线索</span></button>
+    <button class="hbtn" id="dotsBtn" aria-label="Toggle hotspot dots">✦ <span class="zh">光点</span></button>
+    <button class="hbtn" id="soundBtn" aria-label="Toggle sound">♪</button>
+    <button class="hbtn" id="langBtn">中文</button>
+    <button class="hbtn" id="restartBtn">↺ <span class="zh">重开</span></button>
+  </div>
+
+  <!-- Stage -->
+  <div class="stage-card">
+    <div class="stage" id="stage">
+      <div id="scenes"></div>
+      <div class="sunwash"></div>
+      <div class="vignette"></div>
+      <div class="objective"><div class="lab" id="objLab">Objective · 目标</div><div class="txt" id="objectiveTxt"></div></div>
+      <div class="roomname" id="roomName"></div>
+      <div class="cast" id="cast">
+        <div class="shadow"></div>
+        <div class="ch ge"><svg viewBox="0 0 200 228"><use href="#luGe"/></svg></div>
+        <div class="ch mei"><svg viewBox="0 0 200 228"><use href="#luMei"/></svg></div>
+      </div>
+      <div id="hotspots"></div>
+    </div>
+    <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+  </div>
+
+  <!-- Dialogue -->
+  <div class="dialogue" id="dialogue">
+    <div class="ava" id="ava"><svg viewBox="0 0 200 228"><use href="#luGe" id="avaUse"/></svg></div>
+    <div>
+      <div class="who" id="who"></div>
+      <div class="line" id="line"></div>
+      <div class="line-zh" id="lineZh"></div>
+    </div>
+    <span class="caret">▾</span>
+  </div>
+
+  <!-- Inventory -->
+  <div class="inventory">
+    <div class="bag-lab"><span id="bagLab">Bag</span><span class="zh">背包</span></div>
+    <div class="slots" id="slots"></div>
+    <div class="sel-note" id="selNote"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= item icons ================= */
+function icon(id){
+  const P={
+  flashlight:'<g transform="rotate(35 32 32)"><rect x="24" y="26" width="16" height="30" rx="5" fill="#14655e"/><rect x="21" y="14" width="22" height="14" rx="4" fill="#0d4a45"/><circle cx="32" cy="21" r="6" fill="#fff3c4"/><rect x="28" y="34" width="8" height="6" rx="2" fill="#ffc93c"/></g><path d="M14 8 L8 2 M24 5 L22 0 M36 6 L38 0" stroke="#ffc93c" stroke-width="3.4" stroke-linecap="round"/>',
+  battery:'<rect x="14" y="20" width="34" height="26" rx="6" fill="#14655e"/><rect x="48" y="28" width="6" height="10" rx="2" fill="#8a6a52"/><path d="M33 24 L26 35 h6 L29 44 L40 32 h-7Z" fill="#ffc93c"/>',
+  ice:'<path d="M14 18 L34 8 L54 20 L50 48 L28 56 L12 42Z" fill="#bfe8ff" stroke="#7cc4ea" stroke-width="3"/><circle cx="33" cy="34" r="13" fill="#f47c20"/><path d="M33 21 Q37 15 43 16 Q41 22 35 22Z" fill="#57a639"/><path d="M18 24 L28 16 M44 26 L50 34" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>',
+  orangeCharm:'<circle cx="32" cy="36" r="20" fill="#f47c20"/><circle cx="24" cy="28" r="6" fill="#ffb26b"/><path d="M32 16 Q36 6 48 6 Q46 17 35 18Z" fill="#57a639"/><path d="M32 17 Q32 11 36 7" stroke="#8a5a33" stroke-width="3.4" fill="none"/><path d="M20 44 Q32 52 44 44" stroke="#d95d06" stroke-width="3" fill="none"/>',
+  cherryCharm:'<path d="M26 34 Q30 14 48 8 M42 38 Q42 20 48 8" stroke="#57a639" stroke-width="3.6" fill="none"/><path d="M48 8 Q56 2 60 8 Q54 15 47 12Z" fill="#7cc24a"/><circle cx="24" cy="44" r="14" fill="#e63950"/><circle cx="44" cy="46" r="13" fill="#d61f42"/><circle cx="19" cy="39" r="4" fill="#ffb7c9"/><circle cx="39" cy="41" r="3.6" fill="#ffb7c9"/>',
+  pufferCharm:'<circle cx="32" cy="34" r="21" fill="#fffaf0" stroke="#e8dcc4" stroke-width="2.6"/><g fill="#f3e3bd"><circle cx="16" cy="24" r="4"/><circle cx="26" cy="14" r="4"/><circle cx="40" cy="14" r="4"/><circle cx="50" cy="24" r="4"/><circle cx="52" cy="40" r="4"/><circle cx="13" cy="40" r="4"/></g><circle cx="25" cy="32" r="3.6" fill="#2b1b3d"/><circle cx="39" cy="32" r="3.6" fill="#2b1b3d"/><ellipse cx="32" cy="41" rx="5.4" ry="4" fill="#ff8fa3"/><circle cx="18" cy="41" r="4" fill="#ffc9d4"/><circle cx="46" cy="41" r="4" fill="#ffc9d4"/>',
+  brassKey:'<circle cx="20" cy="32" r="12" fill="none" stroke="#c47b12" stroke-width="7"/><rect x="30" y="28" width="26" height="8" rx="3" fill="#e09a1f"/><rect x="46" y="34" width="7" height="12" rx="2" fill="#e09a1f"/><rect x="36" y="34" width="6" height="9" rx="2" fill="#e09a1f"/><circle cx="16" cy="27" r="3" fill="#ffe9a8"/>',
+  goldenKey:'<circle cx="20" cy="32" r="12" fill="none" stroke="#e8a90c" stroke-width="7"/><rect x="30" y="28" width="26" height="8" rx="3" fill="#ffc93c"/><rect x="46" y="34" width="7" height="12" rx="2" fill="#ffc93c"/><rect x="36" y="34" width="6" height="9" rx="2" fill="#ffc93c"/><path d="M52 10 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#ffe066"/>',
+  screwdriver:'<g transform="rotate(40 32 32)"><rect x="27" y="6" width="10" height="24" rx="3" fill="#c9d4dc"/><path d="M27 6 h10 l-2 -5 h-6Z" fill="#8fa3b0"/><rect x="23" y="30" width="18" height="28" rx="8" fill="#e63950"/><rect x="29" y="34" width="6" height="20" rx="3" fill="#ff8fa3"/></g>',
+  shears:'<circle cx="20" cy="48" r="9" fill="none" stroke="#14655e" stroke-width="5.4"/><circle cx="44" cy="48" r="9" fill="none" stroke="#14655e" stroke-width="5.4"/><path d="M24 41 L46 8 Q50 20 40 34Z" fill="#c9d4dc"/><path d="M40 41 L18 8 Q14 20 24 34Z" fill="#aebfca"/><circle cx="32" cy="34" r="4" fill="#8a6a52"/>',
+  canEmpty:'<path d="M18 26 h26 l4 28 a4 4 0 0 1 -4 5 H20 a4 4 0 0 1 -4 -5Z" fill="#7cc24a"/><path d="M18 32 L6 20 l5 -4 10 8Z" fill="#57a639"/><circle cx="9" cy="17" r="5" fill="#57a639"/><path d="M44 30 Q58 34 54 46 Q52 52 46 50" fill="none" stroke="#57a639" stroke-width="5"/><ellipse cx="31" cy="26" rx="13" ry="4" fill="#4c8a30"/><circle cx="31" cy="42" r="7" fill="#ffb7c9"/><circle cx="31" cy="42" r="3" fill="#fff3c4"/>',
+  canFull:'<path d="M18 26 h26 l4 28 a4 4 0 0 1 -4 5 H20 a4 4 0 0 1 -4 -5Z" fill="#7cc24a"/><path d="M18 32 L6 20 l5 -4 10 8Z" fill="#57a639"/><circle cx="9" cy="17" r="5" fill="#57a639"/><path d="M44 30 Q58 34 54 46 Q52 52 46 50" fill="none" stroke="#57a639" stroke-width="5"/><ellipse cx="31" cy="26" rx="13" ry="4" fill="#4db8e8"/><path d="M4 8 q3 5 0 8 q-3 -3 0 -8 M13 4 q3 5 0 8 q-3 -3 0 -8" fill="#4db8e8"/><circle cx="31" cy="42" r="7" fill="#ffb7c9"/><circle cx="31" cy="42" r="3" fill="#fff3c4"/>'
+  };
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+(P[id]||"")+'</svg>';
+}
+const ITEMS={
+  flashlight:{en:"Flashlight",zh:"手电筒",desc:["A chunky flashlight. It needs a battery before it can shine.","一把胖乎乎的手电筒，装上电池才能亮。"]},
+  battery:{en:"Battery",zh:"电池",desc:["A fresh battery, still cold from the fridge.","一块新电池，还带着冰箱的凉气。"]},
+  ice:{en:"Frozen Orange",zh:"冰冻橘子",desc:["An orange charm frozen inside a block of ice. Something warm could melt it…","冰块里冻着一枚橘子徽章，找个暖和的地方化开它……"]},
+  orangeCharm:{en:"Orange Charm",zh:"橘子徽章",desc:["The Orange Charm! It fits one of the slots on the garden door.","橘子徽章！正好能嵌进花园门的一个凹槽。"]},
+  cherryCharm:{en:"Cherry Charm",zh:"樱桃徽章",desc:["The Cherry Charm, warm from the sunflower's heart.","樱桃徽章，还带着向日葵的暖意。"]},
+  pufferCharm:{en:"Puffer Charm",zh:"河豚徽章",desc:["The Puffer Charm — just like the one on Lu Ge's bag!","河豚徽章——和噜哥包包上的一模一样！"]},
+  brassKey:{en:"Brass Key",zh:"黄铜钥匙",desc:["A heavy brass key. It must open the study.","一把沉甸甸的黄铜钥匙，应该能开书房。"]},
+  goldenKey:{en:"Golden Key",zh:"金钥匙",desc:["The Golden Key to the garden door. Almost free!","花园门的金钥匙，马上就能出去了！"]},
+  screwdriver:{en:"Screwdriver",zh:"螺丝刀",desc:["A red screwdriver. Perfect for stubborn screws.","一把红色螺丝刀，专治不听话的螺丝。"]},
+  shears:{en:"Garden Shears",zh:"园艺剪",desc:["Sharp garden shears. Those vines don't stand a chance.","锋利的园艺剪，藤蔓们要倒霉了。"]},
+  canEmpty:{en:"Watering Can",zh:"洒水壶",desc:["An empty watering can. The kitchen sink could fill it.","空洒水壶，去厨房水槽接水吧。"]},
+  canFull:{en:"Full Watering Can",zh:"装满水的洒水壶",desc:["Full of sparkling water. Some thirsty plant is waiting…","装满了亮晶晶的水，有棵口渴的植物在等它……"]}
+};
+
+
+/* ================= scenes (hand-drawn SVG) ================= */
+const SCENES = {
+living: `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3c2"/><stop offset="1" stop-color="#ffc79b"/></linearGradient>
+<linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a4a"/><stop offset="1" stop-color="#7a4a26"/></linearGradient>
+<linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9ec"/><stop offset=".6" stop-color="#ffb26b"/><stop offset="1" stop-color="#ff8f6b"/></linearGradient>
+<radialGradient id="lglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="360" fill="url(#lw)"/>
+<rect y="300" width="800" height="62" fill="#f7d9b8"/><rect y="296" width="800" height="8" fill="#e0aa72"/>
+<rect y="360" width="800" height="140" fill="url(#lf)"/>
+<g stroke="#8a5a33" stroke-width="3" opacity=".55"><path d="M0 392 H800 M0 428 H800 M0 466 H800"/><path d="M140 360 L90 500 M330 360 L310 500 M520 360 L540 500 M690 360 L750 500"/></g>
+<!-- window -->
+<g><rect x="52" y="52" width="172" height="216" rx="14" fill="#7a4a26"/>
+<rect x="64" y="64" width="148" height="192" rx="8" fill="url(#lsky)"/>
+<circle cx="168" cy="196" r="30" fill="#fff3c4"/><circle cx="168" cy="196" r="52" fill="url(#lglow)"/>
+<path d="M64 226 Q120 196 160 220 Q196 200 212 222 L212 256 L64 256Z" fill="#7a9a5b"/>
+<g fill="#ffb7c9"><circle cx="86" cy="92" r="20"/><circle cx="116" cy="78" r="24"/><circle cx="150" cy="94" r="18"/><circle cx="98" cy="116" r="16"/><circle cx="140" cy="118" r="15"/></g>
+<g fill="#ffd9ec"><circle cx="104" cy="88" r="9"/><circle cx="136" cy="104" r="8"/><circle cx="84" cy="112" r="7"/></g>
+<path d="M138 64 V256 M64 160 H212" stroke="#7a4a26" stroke-width="9"/>
+<path d="M52 44 Q84 60 78 150 Q74 226 52 276 L34 276 Q46 160 34 44Z" fill="#e63950" opacity=".92"/>
+<path d="M224 44 Q192 60 198 150 Q202 226 224 276 L242 276 Q230 160 242 44Z" fill="#e63950" opacity=".92"/>
+<rect x="28" y="36" width="220" height="12" rx="6" fill="#8a5a33"/></g>
+<!-- clock 7:25 -->
+<g><circle cx="400" cy="112" r="56" fill="#fffaf0" stroke="#8a5a33" stroke-width="10"/>
+<circle cx="400" cy="112" r="44" fill="none" stroke="#f0d9ae" stroke-width="2"/>
+<g fill="#8a5a33"><circle cx="400" cy="76" r="4"/><circle cx="436" cy="112" r="4"/><circle cx="400" cy="148" r="4"/><circle cx="364" cy="112" r="4"/></g>
+<path d="M400 112 L382 92" stroke="#3a2418" stroke-width="8" stroke-linecap="round"/>
+<path d="M400 112 L424 126" stroke="#f47c20" stroke-width="6" stroke-linecap="round"/>
+<circle cx="400" cy="112" r="7" fill="#e63950"/>
+<g class="pendulum"><path d="M400 92 V196" stroke="#8a5a33" stroke-width="5"/><circle cx="400" cy="206" r="15" fill="#ffc93c" stroke="#c47b12" stroke-width="3"/></g>
+<path d="M356 52 Q400 30 444 52" stroke="#8a5a33" stroke-width="7" fill="none"/></g>
+<!-- painting: orange cherry puffer -->
+<g><rect x="492" y="56" width="176" height="122" rx="10" fill="#8a5a33"/>
+<rect x="504" y="68" width="152" height="98" rx="6" fill="#fff3df"/>
+<path d="M504 140 Q550 112 590 134 Q628 114 656 136 L656 166 L504 166Z" fill="#bfe3c9"/>
+<circle cx="540" cy="112" r="21" fill="#f47c20"/><circle cx="532" cy="104" r="6" fill="#ffb26b"/>
+<path d="M540 91 Q545 80 556 81 Q554 92 544 93Z" fill="#57a639"/>
+<path d="M588 108 Q592 88 606 82 M600 110 Q602 94 606 82" stroke="#57a639" stroke-width="3.4" fill="none"/>
+<circle cx="586" cy="118" r="13" fill="#e63950"/><circle cx="604" cy="121" r="12" fill="#d61f42"/>
+<circle cx="582" cy="113" r="3.6" fill="#ffb7c9"/>
+<circle cx="634" cy="114" r="19" fill="#fffaf0" stroke="#e8dcc4" stroke-width="2.4"/>
+<circle cx="628" cy="111" r="3" fill="#2b1b3d"/><circle cx="641" cy="111" r="3" fill="#2b1b3d"/>
+<ellipse cx="634" cy="120" rx="4.6" ry="3.4" fill="#ff8fa3"/>
+<path d="M540 148 h22 M586 148 h22 M626 148 h18" stroke="#d8b98f" stroke-width="4" stroke-linecap="round"/></g>
+<!-- dark cabinet -->
+<g><rect x="486" y="238" width="150" height="150" rx="12" fill="#6e4423"/>
+<rect x="498" y="250" width="126" height="126" rx="8" fill="#1d1026"/>
+<g id="cabinetLit" class="st"><rect x="498" y="250" width="126" height="126" rx="8" fill="#4a3560"/>
+<path d="M498 250 L624 376 L624 250Z" fill="#ffe9a8" opacity=".35"/>
+<rect x="510" y="306" width="102" height="9" fill="#8a5a33"/>
+<g id="cabinetKey"><circle cx="548" cy="288" r="11" fill="none" stroke="#e09a1f" stroke-width="6"/><rect x="557" y="284" width="30" height="7" rx="3" fill="#e09a1f"/><rect x="578" y="290" width="6" height="11" fill="#e09a1f"/></g>
+<circle cx="540" cy="344" r="17" fill="#14655e"/><rect x="576" y="330" width="30" height="34" rx="5" fill="#e63950"/></g>
+<path d="M486 238 h150 l-12 -18 h-126Z" fill="#8a5a33"/>
+<circle cx="561" cy="238" r="0" fill="none"/></g>
+<!-- sofa -->
+<g><ellipse cx="252" cy="408" rx="168" ry="20" fill="#5e3a1c" opacity=".5"/>
+<rect x="112" y="262" width="282" height="104" rx="34" fill="#14655e"/>
+<rect x="112" y="262" width="282" height="104" rx="34" fill="none" stroke="#0d4a45" stroke-width="4"/>
+<rect x="92" y="308" width="56" height="84" rx="24" fill="#0f5750"/>
+<rect x="358" y="308" width="56" height="84" rx="24" fill="#0f5750"/>
+<rect x="140" y="330" width="108" height="52" rx="18" fill="#1a7a70"/>
+<rect x="256" y="330" width="108" height="52" rx="18" fill="#1a7a70"/>
+<g id="cushionOn"><rect x="150" y="282" width="72" height="62" rx="18" fill="#ffb7c9" transform="rotate(-7 186 313)"/>
+<circle cx="186" cy="313" r="9" fill="#e63950"/><circle cx="186" cy="313" r="3.6" fill="#fff3c4"/></g>
+<g id="cushionOff" class="st"><rect x="96" y="352" width="72" height="56" rx="18" fill="#ffb7c9" transform="rotate(24 132 380)"/>
+<circle cx="132" cy="380" r="9" fill="#e63950"/><circle cx="132" cy="380" r="3.6" fill="#fff3c4"/></g>
+<rect x="282" y="286" width="66" height="58" rx="17" fill="#ffc93c" transform="rotate(6 315 315)"/>
+<circle cx="315" cy="315" r="15" fill="#f47c20"/><path d="M315 300 Q320 290 330 291 Q328 301 319 302Z" fill="#57a639"/>
+<rect x="128" y="392" width="18" height="24" fill="#6e4423"/><rect x="360" y="392" width="18" height="24" fill="#6e4423"/></g>
+<!-- rug -->
+<g><ellipse cx="392" cy="452" rx="196" ry="40" fill="#e63950"/>
+<ellipse cx="392" cy="452" rx="168" ry="31" fill="#ff8fa3"/>
+<ellipse cx="392" cy="452" rx="128" ry="22" fill="#fff3df"/>
+<g fill="#f47c20"><circle cx="310" cy="452" r="7"/><circle cx="392" cy="452" r="7"/><circle cx="474" cy="452" r="7"/></g>
+<g id="rugNote" class="st"><rect x="452" y="424" width="58" height="40" rx="4" fill="#fffdf4" stroke="#e8cf9e" stroke-width="2" transform="rotate(9 481 444)"/>
+<path d="M462 438 h38 M462 448 h30" stroke="#c9a86a" stroke-width="3.4" transform="rotate(9 481 444)"/></g></g>
+<!-- fireplace -->
+<g><rect x="664" y="196" width="122" height="196" rx="10" fill="#a8503c"/>
+<g stroke="#8a3b2a" stroke-width="3" opacity=".7"><path d="M664 238 h122 M664 282 h122 M664 326 h122 M700 196 v42 M740 238 v44 M706 282 v44 M748 326 v66"/></g>
+<rect x="652" y="182" width="146" height="20" rx="8" fill="#8a5a33"/>
+<path d="M686 392 v-84 a39 39 0 0 1 78 0 v84Z" fill="#2b1408"/>
+<ellipse cx="725" cy="356" rx="46" ry="42" fill="url(#lglow)"/>
+<g class="flame"><path d="M725 300 Q752 340 740 372 Q725 388 710 372 Q698 340 725 300Z" fill="#f47c20"/>
+<path d="M725 326 Q742 352 734 372 Q725 382 716 372 Q708 352 725 326Z" fill="#ffc93c"/>
+<path d="M725 348 Q734 362 730 374 Q725 380 720 374 Q716 362 725 348Z" fill="#fff3c4"/></g>
+<rect x="694" y="376" width="62" height="13" rx="6" fill="#6e4423" transform="rotate(-4 725 382)"/>
+<rect x="700" y="364" width="54" height="12" rx="6" fill="#8a5a33" transform="rotate(5 727 370)"/>
+<g><rect x="676" y="146" width="30" height="38" rx="5" fill="#14655e"/><circle cx="691" cy="138" r="17" fill="#57a639"/><circle cx="676" cy="148" r="12" fill="#7cc24a"/><circle cx="706" cy="148" r="12" fill="#7cc24a"/></g>
+<g><rect x="744" y="156" width="12" height="28" rx="4" fill="#fff3df"/><circle cx="750" cy="148" r="7" fill="#ffc93c"/></g></g>
+<rect width="800" height="500" fill="#ff9a3c" opacity=".07"/>
+</svg>`,
+
+kitchen: `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="kw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f2e4"/><stop offset="1" stop-color="#a8dcc0"/></linearGradient>
+<linearGradient id="kf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98d5a"/><stop offset="1" stop-color="#8a5a33"/></linearGradient>
+<linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ec"/><stop offset="1" stop-color="#ffb26b"/></linearGradient>
+</defs>
+<rect width="800" height="360" fill="url(#kw)"/>
+<g stroke="#ffffff" stroke-width="2.4" opacity=".5"><path d="M0 60 H800 M0 120 H800 M0 180 H800 M0 240 H800 M0 300 H800"/><path d="M80 0 V360 M200 0 V360 M320 0 V360 M440 0 V360 M560 0 V360 M680 0 V360"/></g>
+<rect y="360" width="800" height="140" fill="url(#kf)"/>
+<g stroke="#7a4a26" stroke-width="3" opacity=".5"><path d="M0 398 H800 M0 440 H800 M0 478 H800"/><path d="M180 360 L140 500 M420 360 L420 500 M640 360 L690 500"/></g>
+<!-- window -->
+<g><rect x="300" y="42" width="190" height="150" rx="14" fill="#fffaf0"/>
+<rect x="312" y="54" width="166" height="126" rx="8" fill="url(#ksky)"/>
+<circle cx="438" cy="140" r="24" fill="#fff3c4"/>
+<g fill="#ffb7c9"><circle cx="344" cy="84" r="18"/><circle cx="376" cy="72" r="20"/><circle cx="408" cy="86" r="15"/></g>
+<path d="M395 54 V180 M312 117 H478" stroke="#fffaf0" stroke-width="9"/>
+<path d="M300 36 Q330 52 324 118 Q320 168 300 198 L284 198 Q294 116 284 36Z" fill="#ffc93c"/>
+<path d="M490 36 Q460 52 466 118 Q470 168 490 198 L506 198 Q496 116 506 36Z" fill="#ffc93c"/>
+<g><rect x="352" y="182" width="34" height="26" rx="5" fill="#e63950"/><circle cx="369" cy="176" r="15" fill="#57a639"/><circle cx="356" cy="184" r="10" fill="#7cc24a"/><circle cx="382" cy="184" r="10" fill="#7cc24a"/></g></g>
+<!-- fridge -->
+<g><ellipse cx="132" cy="414" rx="86" ry="15" fill="#5e3a1c" opacity=".45"/>
+<rect x="56" y="86" width="152" height="322" rx="22" fill="#7fd1c0"/>
+<rect x="56" y="86" width="152" height="322" rx="22" fill="none" stroke="#4da894" stroke-width="4"/>
+<g id="fridgeClosed"><path d="M56 196 H208" stroke="#4da894" stroke-width="5"/>
+<rect x="186" y="120" width="10" height="56" rx="5" fill="#2f7a6a"/>
+<rect x="186" y="216" width="10" height="76" rx="5" fill="#2f7a6a"/>
+<rect x="82" y="116" width="62" height="48" rx="8" fill="#2b1b3d"/>
+<g fill="#ffc93c"><circle cx="96" cy="130" r="4"/><circle cx="113" cy="130" r="4"/><circle cx="130" cy="130" r="4"/><circle cx="96" cy="146" r="4"/><circle cx="113" cy="146" r="4"/><circle cx="130" cy="146" r="4"/></g>
+<circle cx="94" cy="240" r="15" fill="#f47c20"/><path d="M94 225 Q99 215 109 216 Q107 226 98 227Z" fill="#57a639"/>
+<circle cx="140" cy="262" r="12" fill="#e63950"/><circle cx="160" cy="272" r="11" fill="#d61f42"/>
+<path d="M140 250 Q146 236 158 232 M160 261 Q160 244 158 232" stroke="#57a639" stroke-width="3.4" fill="none"/>
+<rect x="84" y="300" width="58" height="44" rx="5" fill="#fffdf4" transform="rotate(-5 113 322)"/>
+<path d="M94 314 h40 M94 326 h32" stroke="#c9a86a" stroke-width="3.4" transform="rotate(-5 113 322)"/>
+<circle cx="113" cy="302" r="6" fill="#e63950"/></g>
+<g id="fridgeOpen" class="st"><rect x="68" y="98" width="128" height="298" rx="16" fill="#eaf7ff"/>
+<path d="M68 196 H196 M68 292 H196" stroke="#bfe0f2" stroke-width="6"/>
+<rect x="84" y="140" width="34" height="48" rx="6" fill="#ffb7c9"/><rect x="130" y="152" width="26" height="36" rx="6" fill="#ffc93c"/>
+<circle cx="104" cy="258" r="22" fill="#f47c20"/><circle cx="150" cy="262" r="17" fill="#ff9a3c"/>
+<rect x="88" y="322" width="52" height="56" rx="8" fill="#fff3df"/><circle cx="114" cy="344" r="13" fill="#e63950"/>
+<path d="M196 98 L252 128 V376 L196 396Z" fill="#5cb8a6"/><path d="M206 150 h34 M206 240 h34" stroke="#2f7a6a" stroke-width="6"/>
+<path d="M84 120 q6 10 0 18 M168 116 q6 10 0 18" stroke="#7cc4ea" stroke-width="4" fill="none"/></g></g>
+<!-- counter + sink -->
+<g><rect x="262" y="286" width="300" height="24" rx="9" fill="#8a5a33"/>
+<rect x="272" y="310" width="280" height="98" rx="8" fill="#2f7a6a"/>
+<g stroke="#256355" stroke-width="4"><path d="M366 310 V408 M462 310 V408"/></g>
+<circle cx="352" cy="332" r="6" fill="#ffc93c"/><circle cx="448" cy="332" r="6" fill="#ffc93c"/>
+<ellipse cx="330" cy="290" rx="58" ry="15" fill="#c9d4dc"/><ellipse cx="330" cy="288" rx="46" ry="11" fill="#8fa3b0"/>
+<ellipse cx="330" cy="288" rx="38" ry="8" fill="#4db8e8" opacity=".8"/>
+<path d="M330 282 V238 Q330 218 352 218 Q370 218 370 236" fill="none" stroke="#8fa3b0" stroke-width="11" stroke-linecap="round"/>
+<circle cx="370" cy="242" r="9" fill="#c9d4dc"/>
+<rect x="306" y="272" width="48" height="12" rx="6" fill="#8fa3b0"/>
+<g id="sinkWater" class="st"><path d="M370 250 q5 22 0 34 M360 250 q-4 20 2 32" stroke="#4db8e8" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<!-- recipe stand -->
+<g><path d="M452 286 L470 214 L536 224 L526 292Z" fill="#fffdf4" stroke="#e8cf9e" stroke-width="3"/>
+<path d="M470 214 L496 286" stroke="#e8cf9e" stroke-width="3"/>
+<circle cx="484" cy="240" r="11" fill="#f47c20"/><circle cx="510" cy="246" r="9" fill="#e63950"/>
+<path d="M466 266 h52 M468 278 h44" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/></g>
+<!-- drawer -->
+<g id="drawerClosed"><rect x="472" y="318" width="70" height="38" rx="7" fill="#35907e" stroke="#256355" stroke-width="3.4"/>
+<rect x="494" y="332" width="28" height="9" rx="4.5" fill="#ffc93c"/></g>
+<g id="drawerOpen" class="st"><path d="M472 356 L486 392 H556 L542 356Z" fill="#256355"/>
+<rect x="466" y="346" width="82" height="16" rx="6" fill="#35907e"/>
+<g transform="rotate(-18 510 352)"><rect x="486" y="346" width="34" height="10" rx="5" fill="#e63950"/><rect x="518" y="348" width="24" height="6" fill="#c9d4dc"/></g></g>
+</g>
+<!-- wall cupboard -->
+<g><rect x="556" y="66" width="128" height="118" rx="12" fill="#fffaf0" stroke="#d8c9a8" stroke-width="3.4"/>
+<g id="cupboardClosed"><path d="M620 66 V184" stroke="#d8c9a8" stroke-width="4"/>
+<rect x="572" y="84" width="34" height="84" rx="6" fill="#ffe9cf"/><rect x="634" y="84" width="34" height="84" rx="6" fill="#ffe9cf"/>
+<circle cx="610" cy="128" r="5.4" fill="#c47b12"/><circle cx="630" cy="128" r="5.4" fill="#c47b12"/></g>
+<g id="cupboardOpen" class="st"><rect x="566" y="76" width="108" height="98" rx="8" fill="#f7e8cc"/>
+<path d="M566 124 H674" stroke="#d8c9a8" stroke-width="5"/>
+<rect x="580" y="88" width="24" height="32" rx="5" fill="#ffb7c9"/><rect x="616" y="94" width="22" height="26" rx="5" fill="#ffc93c"/>
+<circle cx="596" cy="150" r="14" fill="#e63950"/><rect x="626" y="138" width="30" height="30" rx="6" fill="#7fd1c0"/></g></g>
+<!-- hanging pans -->
+<g stroke="#8a6a52" stroke-width="4"><path d="M240 52 V86 M724 52 V86"/></g>
+<g><circle cx="240" cy="112" r="27" fill="#5a6a74"/><circle cx="240" cy="112" r="19" fill="#8fa3b0"/></g>
+<g><circle cx="724" cy="112" r="27" fill="#b4532a"/><circle cx="724" cy="112" r="19" fill="#d97a4a"/></g>
+<!-- stove -->
+<g><rect x="584" y="286" width="150" height="24" rx="9" fill="#5a6a74"/>
+<rect x="592" y="310" width="134" height="98" rx="10" fill="#3d4a54"/>
+<rect x="608" y="330" width="102" height="58" rx="9" fill="#241433"/>
+<rect x="608" y="330" width="102" height="58" rx="9" fill="#f47c20" opacity=".28"/>
+<rect x="604" y="316" width="110" height="9" rx="4.5" fill="#c9d4dc"/>
+<circle cx="622" cy="298" r="17" fill="#241433"/><circle cx="622" cy="298" r="10" fill="#5a6a74"/>
+<circle cx="690" cy="298" r="21" fill="#241433"/><circle cx="690" cy="298" r="13" fill="#5a6a74"/>
+<g><path d="M664 282 h52 l-6 -34 h-40Z" fill="#c9d4dc"/><ellipse cx="690" cy="248" rx="21" ry="6" fill="#8fa3b0"/>
+<path d="M678 236 q6 -12 0 -22 M696 236 q6 -12 0 -22" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".85"/></g></g>
+<!-- fruit table -->
+<g><ellipse cx="668" cy="472" rx="104" ry="17" fill="#5e3a1c" opacity=".45"/>
+<rect x="656" y="420" width="16" height="48" fill="#6e4423"/><rect x="712" y="420" width="16" height="48" fill="#6e4423"/>
+<ellipse cx="692" cy="420" rx="96" ry="19" fill="#fff3df"/><ellipse cx="692" cy="414" rx="96" ry="19" fill="#ffe9cf"/>
+<path d="M636 408 Q692 442 748 408 L736 392 H648Z" fill="#14655e"/>
+<circle cx="664" cy="392" r="17" fill="#f47c20"/><circle cx="694" cy="384" r="18" fill="#ff9a3c"/><circle cx="722" cy="392" r="16" fill="#f47c20"/>
+<circle cx="680" cy="376" r="11" fill="#e63950"/><circle cx="706" cy="374" r="10" fill="#d61f42"/>
+<path d="M694 366 Q700 354 712 355 Q710 367 699 368Z" fill="#57a639"/></g>
+<rect width="800" height="500" fill="#ffb26b" opacity=".06"/>
+</svg>`,
+
+study: `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a52"/><stop offset="1" stop-color="#12333c"/></linearGradient>
+<linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4423"/><stop offset="1" stop-color="#472a12"/></linearGradient>
+<radialGradient id="slamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3b69"/><stop offset="1" stop-color="#ff8f6b"/></linearGradient>
+</defs>
+<rect width="800" height="362" fill="url(#sw)"/>
+<g fill="#ffffff" opacity=".06"><circle cx="90" cy="70" r="4"/><circle cx="300" cy="44" r="3"/><circle cx="560" cy="66" r="4"/><circle cx="740" cy="40" r="3"/><circle cx="430" cy="96" r="3"/></g>
+<rect y="302" width="800" height="60" fill="#17404a"/><rect y="298" width="800" height="7" fill="#0d2c33"/>
+<rect y="362" width="800" height="138" fill="url(#sf)"/>
+<g stroke="#3a2210" stroke-width="3" opacity=".6"><path d="M0 400 H800 M0 442 H800 M0 480 H800"/></g>
+<ellipse cx="420" cy="458" rx="230" ry="38" fill="#57284a"/><ellipse cx="420" cy="458" rx="196" ry="29" fill="#7a3b69"/>
+<ellipse cx="420" cy="458" rx="150" ry="20" fill="#57284a"/>
+<!-- round window -->
+<g><circle cx="452" cy="126" r="72" fill="#0d2c33"/><circle cx="452" cy="126" r="62" fill="url(#ssky)"/>
+<circle cx="480" cy="152" r="20" fill="#fff3c4"/><circle cx="480" cy="152" r="38" fill="url(#slamp)"/>
+<g fill="#ffd9ec"><circle cx="414" cy="92" r="15"/><circle cx="442" cy="82" r="17"/><circle cx="470" cy="94" r="13"/></g>
+<path d="M390 126 H514 M452 64 V188" stroke="#0d2c33" stroke-width="8"/>
+<circle cx="452" cy="126" r="72" fill="none" stroke="#c47b12" stroke-width="6"/></g>
+<!-- bookshelf -->
+<g><rect x="44" y="58" width="196" height="330" rx="12" fill="#54331a"/>
+<rect x="58" y="72" width="168" height="302" rx="8" fill="#3a2210"/>
+<g><path d="M58 148 H226 M58 226 H226 M58 302 H226" stroke="#54331a" stroke-width="10"/></g>
+<g id="books"></g>
+<g><rect x="168" y="318" width="44" height="44" rx="6" fill="#14655e"/><circle cx="190" cy="340" r="13" fill="#f47c20"/></g>
+<g id="looseBook"><rect x="96" y="244" width="26" height="56" rx="4" fill="#e63950" transform="rotate(-13 109 272)"/>
+<rect x="101" y="252" width="16" height="7" fill="#fff3c4" transform="rotate(-13 109 272)"/></g></g>
+<!-- desk -->
+<g><ellipse cx="420" cy="420" rx="170" ry="17" fill="#2b1408" opacity=".55"/>
+<rect x="282" y="300" width="280" height="24" rx="9" fill="#8a5a33"/>
+<rect x="296" y="324" width="252" height="88" rx="9" fill="#6e4423"/>
+<g id="deskDrawerClosed"><rect x="356" y="336" width="132" height="52" rx="9" fill="#7d5128" stroke="#54331a" stroke-width="3.4"/>
+<circle cx="396" cy="362" r="11" fill="#f47c20"/><circle cx="422" cy="362" r="10" fill="#e63950"/>
+<circle cx="448" cy="362" r="11" fill="#fffaf0"/><circle cx="445" cy="360" r="2.2" fill="#2b1b3d"/><circle cx="452" cy="360" r="2.2" fill="#2b1b3d"/></g>
+<g id="deskDrawerOpen" class="st"><path d="M356 388 L372 420 H472 L488 388Z" fill="#54331a"/>
+<rect x="350" y="380" width="144" height="15" rx="6" fill="#7d5128"/>
+<g transform="rotate(-14 422 384)"><circle cx="398" cy="390" r="9" fill="none" stroke="#14655e" stroke-width="5"/>
+<circle cx="424" cy="392" r="9" fill="none" stroke="#14655e" stroke-width="5"/>
+<path d="M404 383 L446 362 M418 384 L392 360" stroke="#c9d4dc" stroke-width="7" stroke-linecap="round"/></g></g>
+<rect x="306" y="338" width="36" height="62" rx="6" fill="#54331a"/><rect x="502" y="338" width="36" height="62" rx="6" fill="#54331a"/>
+<!-- lamp -->
+<circle cx="330" cy="238" r="86" fill="url(#slamp)"/>
+<path d="M330 300 V252" stroke="#c47b12" stroke-width="8"/><ellipse cx="330" cy="302" rx="24" ry="7" fill="#c47b12"/>
+<path d="M300 252 L316 208 H344 L360 252Z" fill="#ffc93c"/><ellipse cx="330" cy="252" rx="30" ry="7" fill="#e09a1f"/>
+<!-- papers + quill -->
+<rect x="392" y="278" width="74" height="22" rx="4" fill="#fffdf4" transform="rotate(-4 429 289)"/>
+<path d="M404 286 h50 M406 293 h38" stroke="#c9a86a" stroke-width="3.4" transform="rotate(-4 429 289)"/>
+<path d="M486 300 Q512 262 538 254 Q534 288 500 302Z" fill="#fffaf0"/><path d="M492 298 Q516 274 534 258" stroke="#d8c9a8" stroke-width="3.4" fill="none"/>
+<g><circle cx="516" cy="292" r="13" fill="#f47c20"/><path d="M516 279 Q521 269 531 270 Q529 280 520 281Z" fill="#57a639"/></g></g>
+<!-- globe -->
+<g><path d="M636 408 L652 338 H676 L692 408Z" fill="#54331a"/><ellipse cx="664" cy="410" rx="42" ry="10" fill="#3a2210"/>
+<g id="globeBall"><circle cx="664" cy="288" r="54" fill="#4db8e8"/>
+<path d="M628 252 Q656 236 676 256 Q660 278 634 272 Q618 266 628 252Z" fill="#57a639"/>
+<path d="M676 300 Q706 292 714 314 Q700 338 678 328 Q664 316 676 300Z" fill="#7cc24a"/>
+<path d="M622 306 Q640 300 646 316 Q636 334 620 326 Q612 314 622 306Z" fill="#57a639"/>
+<ellipse cx="664" cy="288" rx="54" ry="18" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".55"/>
+<ellipse cx="664" cy="288" rx="20" ry="54" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".55"/></g>
+<path d="M664 226 a62 62 0 0 1 0 124" fill="none" stroke="#c47b12" stroke-width="6"/></g>
+<!-- vent -->
+<g><rect x="676" y="66" width="96" height="76" rx="10" fill="#8fa3b0"/>
+<g id="ventClosed"><g stroke="#5a6a74" stroke-width="7"><path d="M688 86 H760 M688 104 H760 M688 122 H760"/></g>
+<g fill="#3d4a54"><circle cx="688" cy="78" r="5"/><circle cx="760" cy="78" r="5"/><circle cx="688" cy="130" r="5"/><circle cx="760" cy="130" r="5"/></g></g>
+<g id="ventOpen" class="st"><rect x="686" y="76" width="76" height="56" rx="7" fill="#14102a"/>
+<g id="ventPuffer"><circle cx="724" cy="104" r="21" fill="#fffaf0"/><circle cx="717" cy="101" r="3" fill="#2b1b3d"/><circle cx="731" cy="101" r="3" fill="#2b1b3d"/>
+<ellipse cx="724" cy="110" rx="4.6" ry="3.4" fill="#ff8fa3"/></g>
+<path d="M676 66 L640 92 L640 168 L676 142Z" fill="#aebfca"/></g></g>
+<!-- safe -->
+<g><ellipse cx="700" cy="452" rx="76" ry="13" fill="#2b1408" opacity=".55"/>
+<rect x="636" y="356" width="128" height="94" rx="14" fill="#3d4a54"/>
+<rect x="636" y="356" width="128" height="94" rx="14" fill="none" stroke="#5a6a74" stroke-width="4"/>
+<g id="safeClosed"><rect x="650" y="370" width="100" height="66" rx="10" fill="#2f3a42"/>
+<circle cx="700" cy="403" r="24" fill="#5a6a74"/><circle cx="700" cy="403" r="15" fill="#8fa3b0"/>
+<g stroke="#3d4a54" stroke-width="4"><path d="M700 384 V422 M681 403 H719 M687 390 L713 416 M713 390 L687 416"/></g>
+<circle cx="700" cy="403" r="6" fill="#ffc93c"/>
+<rect x="658" y="376" width="30" height="16" rx="4" fill="#14102a"/><g fill="#ffc93c"><circle cx="666" cy="384" r="2.6"/><circle cx="674" cy="384" r="2.6"/><circle cx="682" cy="384" r="2.6"/></g></g>
+<g id="safeOpen" class="st"><rect x="650" y="370" width="100" height="66" rx="10" fill="#14102a"/>
+<path d="M750 370 L788 386 V434 L750 436Z" fill="#2f3a42"/>
+<g id="safeKey"><circle cx="684" cy="404" r="12" fill="none" stroke="#ffc93c" stroke-width="7"/>
+<rect x="694" y="400" width="34" height="8" rx="3" fill="#ffc93c"/><rect x="718" y="407" width="7" height="13" fill="#ffc93c"/></g>
+<path d="M668 384 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#ffe066"/></g></g>
+<!-- telescope -->
+<g transform="rotate(-24 596 300)"><rect x="548" y="288" width="104" height="24" rx="12" fill="#c47b12"/>
+<rect x="634" y="284" width="26" height="32" rx="8" fill="#8a5a33"/><circle cx="548" cy="300" r="10" fill="#5a3a16"/></g>
+<path d="M596 318 L572 392 M596 318 L622 392 M596 318 V392" stroke="#54331a" stroke-width="8" stroke-linecap="round"/>
+<rect width="800" height="500" fill="#ff9a3c" opacity=".05"/>
+</svg>`,
+
+greenhouse: `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8e0ff"/><stop offset=".55" stop-color="#ffd9ec"/><stop offset="1" stop-color="#ffb26b"/></linearGradient>
+<linearGradient id="ggrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc24a"/><stop offset="1" stop-color="#4c8a30"/></linearGradient>
+<radialGradient id="gglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c9" stop-opacity="1"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="380" fill="url(#gsky)"/>
+<circle cx="676" cy="104" r="46" fill="#fff3c4"/><circle cx="676" cy="104" r="96" fill="url(#gglow)"/>
+<g fill="#ffffff" opacity=".9"><ellipse cx="150" cy="86" rx="58" ry="20"/><ellipse cx="192" cy="74" rx="42" ry="17"/>
+<ellipse cx="470" cy="60" rx="48" ry="16"/><ellipse cx="504" cy="50" rx="34" ry="14"/></g>
+<g fill="#ffb7c9"><circle cx="70" cy="190" r="42"/><circle cx="126" cy="168" r="48"/><circle cx="178" cy="196" r="36"/>
+<circle cx="724" cy="216" r="40"/><circle cx="768" cy="188" r="34"/></g>
+<g fill="#ffd9ec"><circle cx="104" cy="182" r="18"/><circle cx="150" cy="204" r="14"/><circle cx="742" cy="206" r="15"/></g>
+<path d="M0 330 Q200 292 400 322 Q620 292 800 326 L800 500 L0 500Z" fill="url(#ggrass)"/>
+<g stroke="#ffffff" stroke-width="5" opacity=".5"><path d="M120 0 L60 380 M300 0 L280 380 M520 0 L540 380 M700 0 L760 380"/><path d="M0 120 Q400 84 800 120"/></g>
+<path d="M0 0 H800 V500 H0Z" fill="none" stroke="#e8f6ff" stroke-width="10" opacity=".55"/>
+<!-- stone path -->
+<g fill="#e8dcc4"><ellipse cx="470" cy="478" rx="66" ry="15"/><ellipse cx="466" cy="444" rx="52" ry="13"/>
+<ellipse cx="462" cy="416" rx="42" ry="11"/><ellipse cx="460" cy="392" rx="34" ry="9"/></g>
+<!-- exit door -->
+<g><ellipse cx="462" cy="392" rx="112" ry="16" fill="#356b22" opacity=".55"/>
+<path d="M376 392 V196 a86 86 0 0 1 172 0 V392Z" fill="#6e4423"/>
+<path d="M390 392 V202 a72 72 0 0 1 144 0 V392Z" fill="#8a5a33"/>
+<g id="doorClosed"><path d="M462 132 V392 M414 156 V392 M510 156 V392" stroke="#6e4423" stroke-width="5" opacity=".7"/>
+<circle cx="462" cy="196" r="27" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="7 8"/>
+<circle cx="414" cy="262" r="25" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="7 8"/>
+<circle cx="510" cy="262" r="25" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="7 8"/>
+<g id="doorGems"></g>
+<circle cx="462" cy="338" r="17" fill="#54331a"/><circle cx="462" cy="334" r="6" fill="#ffc93c"/>
+<rect x="458" y="338" width="8" height="13" rx="3" fill="#ffc93c"/></g>
+<g id="doorOpen" class="st"><path d="M390 392 V202 a72 72 0 0 1 144 0 V392Z" fill="#fff6c9"/>
+<circle cx="462" cy="268" r="110" fill="url(#gglow)"/>
+<path d="M390 202 L322 238 V392 H390Z" fill="#7d5128"/><path d="M534 202 L602 238 V392 H534Z" fill="#7d5128"/>
+<g fill="#ffb7c9"><circle cx="430" cy="300" r="9"/><circle cx="486" cy="272" r="8"/><circle cx="458" cy="336" r="7"/><circle cx="500" cy="322" r="6"/></g></g>
+<path d="M368 392 V192 a94 94 0 0 1 188 0 V392" fill="none" stroke="#54331a" stroke-width="9"/>
+<g fill="#57a639"><circle cx="382" cy="168" r="15"/><circle cx="420" cy="128" r="16"/><circle cx="466" cy="112" r="17"/>
+<circle cx="512" cy="128" r="16"/><circle cx="544" cy="168" r="15"/></g>
+<g fill="#ff8fa3"><circle cx="404" cy="142" r="8"/><circle cx="466" cy="108" r="9"/><circle cx="526" cy="144" r="8"/></g>
+<g id="vines"><path d="M386 392 Q430 320 404 262 Q448 300 462 220 Q486 306 524 258 Q500 330 540 392" fill="none" stroke="#356b22" stroke-width="13" stroke-linecap="round"/>
+<path d="M392 330 Q462 300 534 336 M404 252 Q462 228 522 256" fill="none" stroke="#4c8a30" stroke-width="10" stroke-linecap="round"/>
+<g fill="#57a639"><ellipse cx="420" cy="300" rx="17" ry="10" transform="rotate(-32 420 300)"/>
+<ellipse cx="500" cy="296" rx="17" ry="10" transform="rotate(28 500 296)"/>
+<ellipse cx="462" cy="246" rx="18" ry="10" transform="rotate(-8 462 246)"/>
+<ellipse cx="428" cy="352" rx="16" ry="9" transform="rotate(20 428 352)"/>
+<ellipse cx="506" cy="356" rx="16" ry="9" transform="rotate(-22 506 356)"/></g>
+<g fill="#e63950"><circle cx="438" cy="276" r="7"/><circle cx="492" cy="322" r="7"/><circle cx="462" cy="356" r="7"/></g></g></g>
+<!-- dry / bloomed plant -->
+<g><ellipse cx="216" cy="428" rx="76" ry="14" fill="#356b22" opacity=".5"/>
+<path d="M168 356 h96 l-12 66 a10 10 0 0 1 -10 8 h-52 a10 10 0 0 1 -10 -8Z" fill="#c45a2a"/>
+<rect x="160" y="340" width="112" height="24" rx="9" fill="#a8481f"/>
+<ellipse cx="216" cy="344" rx="48" ry="9" fill="#5e3a1c"/>
+<g id="plantDry"><path d="M216 344 Q210 292 196 262 M216 344 Q222 296 240 268 M216 344 V282" stroke="#9a8a4a" stroke-width="7" fill="none" stroke-linecap="round"/>
+<ellipse cx="192" cy="254" rx="17" ry="10" fill="#c9b96a" transform="rotate(-38 192 254)"/>
+<ellipse cx="244" cy="260" rx="17" ry="10" fill="#c9b96a" transform="rotate(34 244 260)"/>
+<circle cx="216" cy="268" r="17" fill="#b8a24e"/><circle cx="216" cy="268" r="9" fill="#8a7a34"/></g>
+<g id="plantBloom" class="st"><path d="M216 344 Q212 290 216 246" stroke="#4c8a30" stroke-width="9" fill="none" stroke-linecap="round"/>
+<ellipse cx="188" cy="306" rx="24" ry="12" fill="#57a639" transform="rotate(-30 188 306)"/>
+<ellipse cx="246" cy="292" rx="24" ry="12" fill="#57a639" transform="rotate(28 246 292)"/>
+<g class="sway" style="transform-origin:216px 246px">
+<g fill="#ffc93c"><ellipse cx="216" cy="196" rx="15" ry="30"/><ellipse cx="216" cy="196" rx="15" ry="30" transform="rotate(45 216 226)"/>
+<ellipse cx="216" cy="196" rx="15" ry="30" transform="rotate(90 216 226)"/><ellipse cx="216" cy="196" rx="15" ry="30" transform="rotate(135 216 226)"/>
+<ellipse cx="216" cy="196" rx="15" ry="30" transform="rotate(180 216 226)"/><ellipse cx="216" cy="196" rx="15" ry="30" transform="rotate(225 216 226)"/>
+<ellipse cx="216" cy="196" rx="15" ry="30" transform="rotate(270 216 226)"/><ellipse cx="216" cy="196" rx="15" ry="30" transform="rotate(315 216 226)"/></g>
+<circle cx="216" cy="226" r="27" fill="#8a5a33"/><circle cx="216" cy="226" r="19" fill="#6e4423"/>
+<circle cx="207" cy="222" r="3.4" fill="#2b1b3d"/><circle cx="225" cy="222" r="3.4" fill="#2b1b3d"/>
+<path d="M207 233 Q216 240 225 233" stroke="#2b1b3d" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+<g id="bloomCherry"><path d="M252 262 Q258 244 272 240" stroke="#57a639" stroke-width="4" fill="none"/>
+<circle cx="248" cy="276" r="14" fill="#e63950"/><circle cx="270" cy="280" r="13" fill="#d61f42"/>
+<circle cx="243" cy="271" r="4" fill="#ffb7c9"/></g></g></g>
+<!-- bench + seed packets -->
+<g><rect x="52" y="392" width="150" height="17" rx="8" fill="#8a5a33"/>
+<rect x="52" y="362" width="150" height="14" rx="7" fill="#a06a3c"/>
+<rect x="64" y="376" width="13" height="52" fill="#6e4423"/><rect x="178" y="376" width="13" height="52" fill="#6e4423"/>
+<rect x="86" y="330" width="34" height="42" rx="5" fill="#ffb7c9" transform="rotate(-8 103 351)"/>
+<circle cx="103" cy="348" r="10" fill="#e63950"/>
+<rect x="128" y="334" width="34" height="42" rx="5" fill="#ffe9a8" transform="rotate(7 145 355)"/>
+<circle cx="145" cy="352" r="10" fill="#f47c20"/></g>
+<!-- birdhouse -->
+<g><path d="M646 0 V92" stroke="#8a6a52" stroke-width="4"/>
+<g class="sway" style="transform-origin:646px 92px">
+<path d="M606 140 L646 96 L686 140Z" fill="#e63950"/>
+<rect x="614" y="138" width="64" height="66" rx="8" fill="#ffb26b"/>
+<circle cx="646" cy="164" r="15" fill="#54331a"/>
+<g id="bird"><circle cx="646" cy="160" r="11" fill="#4db8e8"/><circle cx="642" cy="157" r="2.6" fill="#2b1b3d"/>
+<path d="M652 160 l10 3 -10 4Z" fill="#f47c20"/><circle cx="640" cy="166" r="4" fill="#ffb7c9"/></g>
+<rect x="632" y="186" width="28" height="7" rx="3.5" fill="#8a5a33"/></g></g>
+<!-- fountain -->
+<g><ellipse cx="700" cy="452" rx="82" ry="17" fill="#356b22" opacity=".5"/>
+<path d="M632 420 h136 l-16 30 h-104Z" fill="#c9d4dc"/><ellipse cx="700" cy="420" rx="68" ry="14" fill="#e8f2f8"/>
+<ellipse cx="700" cy="419" rx="56" ry="11" fill="#4db8e8"/>
+<rect x="690" y="368" width="20" height="50" rx="8" fill="#aebfca"/>
+<ellipse cx="700" cy="368" rx="36" ry="10" fill="#c9d4dc"/><ellipse cx="700" cy="367" rx="28" ry="8" fill="#4db8e8"/>
+<path d="M700 362 q-4 -26 0 -40 M700 362 q-24 -16 -34 -6 M700 362 q24 -16 34 -6" stroke="#7cc4ea" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="700" cy="316" r="9" fill="#7cc4ea"/></g>
+<!-- flowers -->
+<g><g fill="#ff8fa3"><circle cx="96" cy="452" r="9"/><circle cx="330" cy="466" r="9"/><circle cx="596" cy="462" r="9"/></g>
+<g fill="#fff3c4"><circle cx="96" cy="452" r="3.6"/><circle cx="330" cy="466" r="3.6"/><circle cx="596" cy="462" r="3.6"/></g>
+<g fill="#ffffff"><circle cx="150" cy="472" r="8"/><circle cx="386" cy="452" r="8"/><circle cx="640" cy="478" r="8"/></g>
+<g stroke="#4c8a30" stroke-width="4"><path d="M96 462 v16 M330 476 v14 M596 472 v14 M150 480 v12 M386 460 v14"/></g></g>
+<rect width="800" height="500" fill="#ffb26b" opacity=".05"/>
+</svg>`
+};
+
+/* ================= state ================= */
+const $=s=>document.querySelector(s);
+let S;
+function freshState(){return{
+  started:false,won:false,room:"living",lang:"en",sound:true,
+  items:[],selected:null,clues:[],flags:{},gems:{},keyIn:false,
+  seconds:0,penalty:0,hints:0,clicks:0,timerId:null,lastMsg:null
+};}
+S=freshState();
+const ROOMS={
+  living:{en:"Living Room",zh:"客厅"},
+  kitchen:{en:"Kitchen",zh:"厨房"},
+  study:{en:"Study",zh:"书房"},
+  greenhouse:{en:"Greenhouse",zh:"花房"}
+};
+const HOTSPOTS={
+  living:[
+    {id:"clock",x:50,y:22.5,en:"Wall clock",zh:"挂钟"},
+    {id:"painting",x:72.5,y:26,en:"Painting",zh:"画"},
+    {id:"sofa",x:31,y:66,en:"Sofa",zh:"沙发"},
+    {id:"rug",x:49,y:90,en:"Rug",zh:"地毯"},
+    {id:"cabinet",x:70,y:63,en:"Dark cabinet",zh:"黑暗的柜子"},
+    {id:"fireplace",x:90.5,y:64,en:"Fireplace",zh:"壁炉"}
+  ],
+  kitchen:[
+    {id:"fridge",x:16.5,y:52,en:"Fridge",zh:"冰箱"},
+    {id:"sink",x:41,y:60,en:"Sink",zh:"水槽"},
+    {id:"recipe",x:62,y:53,en:"Recipe book",zh:"食谱"},
+    {id:"drawer",x:63.5,y:71,en:"Drawer",zh:"抽屉"},
+    {id:"cupboard",x:77.5,y:25,en:"Cupboard",zh:"橱柜"},
+    {id:"stove",x:83,y:70,en:"Stove",zh:"炉灶"},
+    {id:"fruit",x:86.5,y:83,en:"Fruit bowl",zh:"果盘"}
+  ],
+  study:[
+    {id:"bookshelf",x:17.5,y:52,en:"Bookshelf",zh:"书架"},
+    {id:"window",x:56.5,y:25,en:"Round window",zh:"圆窗"},
+    {id:"desk",x:52.5,y:72,en:"Desk drawer",zh:"书桌抽屉"},
+    {id:"globe",x:83,y:57,en:"Globe",zh:"地球仪"},
+    {id:"vent",x:90,y:21,en:"Vent",zh:"通风口"},
+    {id:"safe",x:87.5,y:80,en:"Safe",zh:"保险箱"}
+  ],
+  greenhouse:[
+    {id:"plant",x:27,y:64,en:"Potted plant",zh:"盆栽"},
+    {id:"bench",x:15.5,y:76,en:"Bench",zh:"长椅"},
+    {id:"birdhouse",x:80.5,y:30,en:"Birdhouse",zh:"鸟屋"},
+    {id:"door",x:57.8,y:54,en:"Garden door",zh:"花园门"},
+    {id:"fountain",x:87.5,y:80,en:"Fountain",zh:"喷泉"}
+  ]
+};
+const has=id=>S.items.includes(id);
+const flag=id=>!!S.flags[id];
+function setFlag(id){S.flags[id]=true;}
+
+/* ================= audio (synth, no files) ================= */
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,t0,dur,type,vol,slide){
+  if(!S.sound)return;const ac=audio();if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.16,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.05);
+}
+const sfx={
+  click(){tone(660,0,.09,"triangle",.1);},
+  pop(){tone(420,0,.12,"sine",.16,760);},
+  pickup(){[659,784,988,1319].forEach((f,i)=>tone(f,i*.07,.22,"triangle",.15));},
+  unlock(){tone(392,0,.14,"square",.07);tone(587,.12,.16,"square",.07);tone(784,.24,.3,"triangle",.15);},
+  error(){tone(196,0,.22,"sawtooth",.07,147);},
+  splash(){tone(520,0,.3,"sine",.1,240);tone(760,.08,.24,"sine",.07,360);},
+  chirp(){tone(1568,0,.1,"sine",.1,2093);tone(1760,.14,.1,"sine",.1,2349);tone(1568,.3,.14,"sine",.09,1976);},
+  fire(){tone(180,0,.4,"triangle",.06,90);tone(240,.1,.35,"triangle",.05,120);},
+  creak(){tone(140,0,.7,"sawtooth",.045,320);tone(1047,.55,.5,"triangle",.13);tone(1319,.7,.6,"triangle",.13);},
+  win(){[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.13,.42,"triangle",.16));
+        [262,330,392,523].forEach((f,i)=>tone(f,i*.13,.5,"sine",.09));}
+};
+
+/* ================= dialogue ================= */
+let typeTimer=null;
+function say(who,en,zh){
+  S.lastMsg={who,en,zh};
+  const names={ge:["Lu Ge","噜哥","#luGe"],mei:["Lu Mei","噜妹","#luMei"]};
+  const n=names[who]||names.ge;
+  $("#avaUse").setAttribute("href",n[2]);
+  $("#who").innerHTML=(S.lang==="en"?n[0]:n[1])+'<span class="zh">'+(S.lang==="en"?n[1]:n[0])+"</span>";
+  const main=S.lang==="en"?en:zh, sub=S.lang==="en"?zh:en;
+  $("#lineZh").textContent=sub;
+  const el=$("#line");el.textContent="";
+  clearInterval(typeTimer);let i=0;
+  typeTimer=setInterval(()=>{i++;el.textContent=main.slice(0,i);
+    if(i>=main.length)clearInterval(typeTimer);},14);
+  const cast=$("#cast");cast.classList.remove("celebrate");void cast.offsetWidth;
+}
+function toast(msg){
+  const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);
+}
+function celebrate(){const c=$("#cast");c.classList.remove("celebrate");void c.offsetWidth;c.classList.add("celebrate");}
+
+/* ================= inventory ================= */
+function renderInventory(){
+  const box=$("#slots");box.innerHTML="";
+  const count=Math.max(8,S.items.length);
+  for(let i=0;i<count;i++){
+    const id=S.items[i],d=document.createElement("div");
+    if(id){
+      d.className="slot filled"+(S.selected===id?" selected":"");
+      d.dataset.item=id;d.setAttribute("role","button");d.tabIndex=0;
+      d.setAttribute("aria-label",ITEMS[id].en+" "+ITEMS[id].zh);
+      d.innerHTML=icon(id)+'<span class="nm">'+(S.lang==="en"?ITEMS[id].en:ITEMS[id].zh)+"</span>";
+      const act=()=>selectItem(id);
+      d.addEventListener("click",act);
+      d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act();}});
+    }else d.className="slot";
+    box.appendChild(d);
+  }
+  const note=$("#selNote");
+  if(S.selected)note.innerHTML=(S.lang==="en"?"Using: <b>":"使用中：<b>")+
+    (S.lang==="en"?ITEMS[S.selected].en:ITEMS[S.selected].zh)+"</b><br>"+
+    (S.lang==="en"?"Tap a glowing spot":"点一个发光处");
+  else note.innerHTML=S.lang==="en"?"Tap an item,<br>then a glowing spot":"点道具，再点<br>发光处使用";
+  const charms=["orangeCharm","cherryCharm","pufferCharm"].filter(c=>has(c)||S.gems[c]).length;
+  $("#charmCount").textContent=charms+" / 3";
+}
+function selectItem(id){
+  sfx.click();
+  if(S.selected===id){S.selected=null;renderInventory();showItemCloseup(id);return;}
+  S.selected=id;renderInventory();
+  say(Math.random()<.5?"ge":"mei",
+    ITEMS[id].en+" ready. Where should we use it?",
+    ITEMS[id].zh+"准备好了，用在哪里呢？");
+}
+function pulseItem(id){
+  const el=document.querySelector('.slot[data-item="'+id+'"]');
+  if(el){el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse");}
+}
+function flyToBag(fromEl,id){
+  if(!fromEl)return;
+  const r=fromEl.getBoundingClientRect(),bag=$("#slots").getBoundingClientRect();
+  const f=document.createElement("div");f.className="fly";f.innerHTML=icon(id);
+  f.style.left=(r.left+r.width/2-26)+"px";f.style.top=(r.top+r.height/2-26)+"px";
+  document.body.appendChild(f);
+  sparkle(r.left+r.width/2,r.top+r.height/2);
+  requestAnimationFrame(()=>{requestAnimationFrame(()=>{
+    f.style.left=(bag.left+30)+"px";f.style.top=(bag.top+4)+"px";
+    f.style.transform="scale(.55) rotate(14deg)";f.style.opacity=".25";
+  });});
+  setTimeout(()=>f.remove(),820);
+}
+function sparkle(x,y){
+  const colors=["#ffc93c","#ff8fa3","#7cc24a","#4db8e8","#fff3c4"];
+  for(let i=0;i<16;i++){
+    const s=document.createElement("div");s.className="spark";
+    s.style.background=colors[i%colors.length];s.style.left=x+"px";s.style.top=y+"px";
+    document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,d=42+Math.random()*74;
+    s.animate([{transform:"translate(0,0) scale(1)",opacity:1},
+      {transform:"translate("+(Math.cos(a)*d)+"px,"+(Math.sin(a)*d-26)+"px) scale(.2)",opacity:0}],
+      {duration:620+Math.random()*340,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>s.remove();
+  }
+}
+function addItem(id,fromEl,silent){
+  if(!has(id))S.items.push(id);
+  renderInventory();
+  if(fromEl)flyToBag(fromEl,id);
+  if(!silent)sfx.pickup();
+  celebrate();
+}
+function removeItem(id){
+  S.items=S.items.filter(x=>x!==id);
+  if(S.selected===id)S.selected=null;
+  renderInventory();
+}
+function addClue(key,en,zh){
+  if(!S.clues.find(c=>c.key===key)){S.clues.push({key,en,zh});}
+}
+
+/* ================= modal ================= */
+function openModal(html){
+  const m=$("#modal");m.className="modal";m.innerHTML=html;
+  $("#overlay").classList.add("open");
+  const x=m.querySelector(".x");if(x)x.addEventListener("click",()=>{sfx.click();closeModal();});
+}
+function closeModal(){$("#overlay").classList.remove("open");}
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+function modalHead(en,zh){return '<button class="x" aria-label="Close">✕</button><h2>'+en+'<span class="zh">'+zh+"</span></h2>";}
+function showItemCloseup(id){
+  const it=ITEMS[id];
+  openModal(modalHead(it.en,it.zh)+
+    '<div class="closeup-art"><div class="disc">'+icon(id)+"</div></div>"+
+    "<p>"+it.desc[0]+'<span class="zh">'+it.desc[1]+"</span></p>"+
+    '<div class="btn-row"><button class="big-btn" id="useBtn">'+(S.lang==="en"?"Use it":"使用它")+" · "+(S.lang==="en"?"使用":"Use")+"</button></div>");
+  $("#useBtn").addEventListener("click",()=>{S.selected=id;renderInventory();closeModal();sfx.pop();
+    say("mei","Okay! Now tap a glowing spot to use the "+it.en+".","好！现在点一个发光处来使用"+it.zh+"。");});
+}
+function showNote(enT,zhT,en,zh){
+  openModal(modalHead(enT,zhT)+'<div class="note-paper">'+en+'<div class="zh">'+zh+"</div></div>"+
+    '<div class="btn-row"><button class="big-btn" onclick="closeModal()">'+(S.lang==="en"?"Got it!":"记住啦！")+"</button></div>");
+}
+
+/* keypad puzzle */
+function keypadPuzzle(opt){
+  let code="";
+  openModal(modalHead(opt.en,opt.zh)+
+    "<p>"+opt.desc[0]+'<span class="zh">'+opt.desc[1]+"</span></p>"+
+    '<div class="code-display" id="codeDisp"><div class="d"></div><div class="d"></div><div class="d"></div></div>'+
+    '<div class="keypad">'+[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(k=>
+      '<button class="key" data-k="'+k+'">'+k+"</button>").join("")+"</div>");
+  const disp=$("#codeDisp");
+  function draw(){[...disp.children].forEach((d,i)=>d.textContent=code[i]||"·");}
+  draw();
+  disp.parentElement.querySelectorAll(".key").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.k;sfx.click();
+    if(k==="C")code="";else if(k==="⌫")code=code.slice(0,-1);
+    else if(code.length<3)code+=k;
+    draw();
+    if(code.length===3){
+      if(code===opt.answer){sfx.unlock();closeModal();opt.onWin();}
+      else{sfx.error();disp.classList.remove("shake");void disp.offsetWidth;disp.classList.add("shake");
+        say("mei","Hmm, that code doesn't work. Let's think again…","唔，这个密码不对，再想想……");
+        setTimeout(()=>{code="";draw();},520);}
+    }
+  }));
+}
+/* symbol sequence puzzle */
+function symbolPuzzle(){
+  const order=["orangeCharm","cherryCharm","pufferCharm"];
+  const names={orangeCharm:["Orange","橘子"],cherryCharm:["Cherry","樱桃"],pufferCharm:["Puffer","河豚"]};
+  let seq=[];
+  openModal(modalHead("The Symbol Drawer","符号抽屉")+
+    "<p>Three round buttons. Press them in the order the painting shows."+
+    '<span class="zh">三个圆按钮，按画里的顺序按下它们。</span></p>'+
+    '<div class="seq-dots" id="seqDots"><i></i><i></i><i></i></div>'+
+    '<div class="symbols">'+order.slice().sort(()=>0).map(id=>
+      '<button class="sym-btn" data-s="'+id+'">'+icon(id)+"<span>"+names[id][0]+"</span><span style='font-size:12px;opacity:.6'>"+names[id][1]+"</span></button>"
+    ).join("")+"</div>");
+  /* shuffle button order so it is a real puzzle */
+  const box=$("#modal .symbols");
+  [...box.children].sort(()=>Math.random()-.5).forEach(el=>box.appendChild(el));
+  box.querySelectorAll(".sym-btn").forEach(b=>b.addEventListener("click",()=>{
+    const id=b.dataset.s;
+    if(id===order[seq.length]){
+      seq.push(id);tone(523+seq.length*160,0,.2,"triangle",.15);
+      [...$("#seqDots").children].forEach((d,i)=>d.classList.toggle("on",i<seq.length));
+      if(seq.length===3){sfx.unlock();closeModal();deskDrawerWin();}
+    }else{
+      sfx.error();seq=[];
+      [...$("#seqDots").children].forEach(d=>d.classList.remove("on"));
+      say("ge","Oops, wrong order — the buttons reset. The painting in the living room knows…",
+              "哎呀顺序错了，按钮重置了。客厅那幅画知道答案……");
+    }
+  }));
+}
+/* final door puzzle */
+function doorPuzzle(){
+  const slots=[["orangeCharm","Orange","橘子"],["cherryCharm","Cherry","樱桃"],["pufferCharm","Puffer","河豚"]];
+  const pos=["left:50%;top:26px;transform:translateX(-50%)","left:16px;top:96px","right:16px;top:96px"];
+  function draw(){
+    openModal(modalHead("The Garden Door","花园门")+
+      "<p>Three charm slots and one golden keyhole. Tap a slot to place what you carry."+
+      '<span class="zh">三个徽章凹槽和一个金色钥匙孔，点凹槽放入你带的东西。</span></p>'+
+      '<div class="door-art"><div class="door-frame">'+
+      slots.map((s,i)=>'<button class="gem-slot'+(S.gems[s[0]]?" filled":"")+'" data-gem="'+s[0]+'" style="'+pos[i]+'" aria-label="'+s[1]+' slot">'+
+        (S.gems[s[0]]||has(s[0])?icon(s[0]):"")+"</button>").join("")+
+      '<button class="key-slot'+(S.keyIn?" filled":"")+'" id="keySlot" aria-label="Keyhole">'+
+        (S.keyIn||has("goldenKey")?icon("goldenKey"):"")+"</button>"+
+      "</div></div>"+
+      '<div class="btn-row"><button class="big-btn" id="openDoorBtn" '+
+        ((S.gems.orangeCharm&&S.gems.cherryCharm&&S.gems.pufferCharm&&S.keyIn)?"":"disabled")+">"+
+        (S.lang==="en"?"Open the door!":"打开大门！")+"</button></div>");
+    $("#modal").querySelectorAll(".gem-slot").forEach(b=>b.addEventListener("click",()=>{
+      const id=b.dataset.gem;
+      if(S.gems[id])return;
+      if(has(id)){removeItem(id);S.gems[id]=true;sfx.unlock();celebrate();renderSceneState();draw();
+        say("mei","Click! The charm glows warm and bright.","咔哒！徽章亮起了暖暖的光。");}
+      else{sfx.error();say("ge","That slot is empty. We still need to find that charm.","这个凹槽还空着，我们还没找到那枚徽章。");}
+    }));
+    $("#keySlot").addEventListener("click",()=>{
+      if(S.keyIn)return;
+      if(has("goldenKey")){removeItem("goldenKey");S.keyIn=true;sfx.unlock();celebrate();draw();
+        say("ge","The Golden Key turns with a happy clunk!","金钥匙咔哒一声转开了！");}
+      else{sfx.error();say("mei","We need a golden key for this keyhole.","这个钥匙孔需要一把金钥匙。");}
+    });
+    const ob=$("#openDoorBtn");
+    if(ob&&!ob.disabled)ob.addEventListener("click",winGame);
+  }
+  draw();
+}
+
+/* ================= objective & hints ================= */
+function nextStep(){
+  const f=S.flags;
+  if(!has("flashlight")&&!f.powered) return["Explore the living room","探索客厅",
+    "Check under the sofa cushions in the living room.","翻翻客厅沙发的靠垫下面。"];
+  if(!f.fridgeOpen) return["Find a battery for the flashlight","给手电筒找电池",
+    "The fridge has a 3-digit lock. Breakfast time is on the living-room clock: 7:25 → 725.",
+    "冰箱是三位密码锁。早餐时间写在客厅挂钟上：7:25 → 725。"];
+  if(!f.cabinetLit) return["Light up somewhere dark","照亮黑暗的地方",
+    "Select the flashlight, then tap the dark cabinet in the living room.",
+    "选中手电筒，再点客厅里黑暗的柜子。"];
+  if(!f.studyOpen) return["Unlock the study","打开书房",
+    "Tap the Study room button — the brass key will unlock it.","点「书房」按钮，黄铜钥匙会打开它。"];
+  if(has("ice")) return["Melt the frozen orange","化开冰冻橘子",
+    "Select the Frozen Orange and use it on the living-room fireplace.",
+    "选中冰冻橘子，在客厅壁炉上使用。"];
+  if(!has("canEmpty")&&!has("canFull")&&!f.plantBloomed) return["Find a watering can","找一个洒水壶",
+    "Look inside the kitchen wall cupboard.","看看厨房墙上的橱柜里面。"];
+  if(has("canEmpty")) return["Fill the watering can","给洒水壶装水",
+    "Select the watering can and use it on the kitchen sink.","选中洒水壶，在厨房水槽上使用。"];
+  if(!f.plantBloomed) return["Water the thirsty plant","给口渴的植物浇水",
+    "Select the full watering can and use it on the potted plant in the greenhouse.",
+    "选中装满水的洒水壶，浇给花房的盆栽。"];
+  if(!has("screwdriver")&&!f.ventOpen) return["Find a screwdriver","找一把螺丝刀",
+    "Check the kitchen counter drawer.","看看厨房料理台的抽屉。"];
+  if(!f.ventOpen) return["Open the study vent","打开书房通风口",
+    "Select the screwdriver and use it on the vent in the study.","选中螺丝刀，在书房通风口上使用。"];
+  if(!has("shears")&&!f.vinesCut) return["Open the symbol drawer","打开符号抽屉",
+    "The desk drawer wants three symbols in painting order: Orange → Cherry → Puffer.",
+    "书桌抽屉要按画的顺序按符号：橘子 → 樱桃 → 河豚。"];
+  if(!f.vinesCut) return["Cut the vines","剪掉藤蔓",
+    "Select the garden shears and use them on the greenhouse door.","选中园艺剪，在花房门上使用。"];
+  if(!has("goldenKey")&&!S.keyIn) return["Open the safe","打开保险箱",
+    "The recipe counts it out: 3 oranges, 1 cherry, 4 petals → 314.",
+    "食谱里数好了：3 个橘子、1 颗樱桃、4 片花瓣 → 314。"];
+  return["Open the garden door!","打开花园门！",
+    "Tap the garden door and place all three charms plus the Golden Key.",
+    "点花园门，放入三枚徽章和金钥匙。"];
+}
+function renderObjective(){
+  const s=nextStep();
+  $("#objectiveTxt").innerHTML=(S.lang==="en"?s[0]:s[1])+'<span class="zh">'+(S.lang==="en"?s[1]:s[0])+"</span>";
+}
+$("#hintBtn").addEventListener("click",()=>{
+  if(!S.started||S.won)return;
+  S.hints++;S.penalty+=30;sfx.pop();
+  const p=$("#timerPill");p.classList.remove("penalty");void p.offsetWidth;p.classList.add("penalty");
+  const s=nextStep();
+  say("mei","Hint: "+s[2],"提示："+s[3]);
+  toast(S.lang==="en"?"Hint used · +0:30":"已用提示 · +0:30");
+});
+
+/* ================= scene state ================= */
+function show(id,on){const el=document.getElementById(id);if(el)el.classList.toggle("on",!!on);}
+function hide(id,on){const el=document.getElementById(id);if(el)el.style.display=on?"none":"";}
+function renderSceneState(){
+  const f=S.flags;
+  show("cushionOff",has("flashlight")||f.powered);hide("cushionOn",has("flashlight")||f.powered);
+  show("rugNote",f.rugLifted);
+  show("cabinetLit",f.cabinetLit);hide("cabinetKey",f.brassTaken);
+  show("fridgeOpen",f.fridgeOpen);hide("fridgeClosed",f.fridgeOpen);
+  show("drawerOpen",f.drawerOpen);hide("drawerClosed",f.drawerOpen);
+  show("cupboardOpen",f.cupboardOpen);hide("cupboardClosed",f.cupboardOpen);
+  show("deskDrawerOpen",f.deskOpen);hide("deskDrawerClosed",f.deskOpen);
+  show("ventOpen",f.ventOpen);hide("ventClosed",f.ventOpen);hide("ventPuffer",has("pufferCharm")||S.gems.pufferCharm);
+  show("safeOpen",f.safeOpen);hide("safeClosed",f.safeOpen);hide("safeKey",has("goldenKey")||S.keyIn);
+  show("plantBloom",f.plantBloomed);hide("plantDry",f.plantBloomed);
+  hide("bloomCherry",has("cherryCharm")||S.gems.cherryCharm);
+  hide("vines",f.vinesCut);
+  show("doorOpen",f.doorOpened);hide("doorClosed",f.doorOpened);
+  const gems=document.getElementById("doorGems");
+  if(gems){
+    const pos={orangeCharm:[462,196],cherryCharm:[414,262],pufferCharm:[510,262]};
+    gems.innerHTML=Object.keys(pos).filter(k=>S.gems[k]).map(k=>
+      '<g transform="translate('+(pos[k][0]-24)+','+(pos[k][1]-24)+') scale(0.75)">'+
+      icon(k).replace(/<\/?svg[^>]*>/g,"")+"</g>").join("");
+  }
+  renderObjective();renderInventory();
+}
+
+/* ================= rooms & hotspots ================= */
+function renderRooms(){
+  const nav=$("#rooms");nav.innerHTML="";
+  Object.keys(ROOMS).forEach(r=>{
+    const b=document.createElement("button");
+    b.className="room-btn"+(S.room===r?" active":"");
+    const locked=r==="study"&&!S.flags.studyOpen;
+    b.innerHTML='<span class="en">'+ROOMS[r].en+'</span><span class="zh">'+ROOMS[r].zh+"</span>"+
+      (locked?'<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':"");
+    b.addEventListener("click",()=>goRoom(r,b));
+    nav.appendChild(b);
+  });
+  $("#roomName").innerHTML=ROOMS[S.room].en+'<span class="zh">'+ROOMS[S.room].zh+"</span>";
+}
+function goRoom(r,btn){
+  if(!S.started||S.won)return;
+  if(r===S.room)return;
+  if(r==="study"&&!S.flags.studyOpen){
+    if(has("brassKey")){
+      removeItem("brassKey");setFlag("studyOpen");sfx.unlock();celebrate();
+      say("ge","The brass key turns… the study is open!","黄铜钥匙一转……书房打开啦！");
+      toast(S.lang==="en"?"Study unlocked!":"书房已解锁！");
+    }else{
+      sfx.error();
+      if(btn){btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");}
+      say("mei","The study is locked. We need a brass key from somewhere dark…",
+              "书房锁着呢。我们需要一把藏在黑暗处的黄铜钥匙……");
+      return;
+    }
+  }
+  S.room=r;sfx.pop();
+  document.querySelectorAll(".scene").forEach(el=>el.classList.toggle("active",el.dataset.room===r));
+  renderRooms();renderHotspots();
+}
+const DONE_HOTSPOTS={
+  sofa:()=>has("flashlight")||flag("powered"),
+  cabinet:()=>flag("brassTaken"),
+  fridge:()=>flag("fridgeOpen"),
+  drawer:()=>flag("drawerOpen"),
+  cupboard:()=>flag("cupboardOpen"),
+  desk:()=>flag("deskOpen"),
+  vent:()=>flag("ventOpen"),
+  safe:()=>flag("safeOpen"),
+  plant:()=>flag("plantBloomed"),
+  door:()=>flag("vinesCut")
+};
+function renderHotspots(){
+  const box=$("#hotspots");box.innerHTML="";
+  HOTSPOTS[S.room].forEach(h=>{
+    const b=document.createElement("button");
+    b.className="hotspot"+(DONE_HOTSPOTS[h.id]&&DONE_HOTSPOTS[h.id]()?" done":"");
+    b.style.left=h.x+"%";b.style.top=h.y+"%";
+    b.setAttribute("aria-label",h.en+" "+h.zh);
+    b.innerHTML='<span class="tip">'+(S.lang==="en"?h.en+" · "+h.zh:h.zh+" · "+h.en)+"</span>";
+    b.addEventListener("click",()=>{if(S.started&&!S.won){S.clicks++;handleHotspot(h.id,b);}});
+    box.appendChild(b);
+  });
+}
+function needItem(id,en,zh,who){
+  if(has(id)){pulseItem(id);
+    say(who||"mei","Select the "+ITEMS[id].en+" in our bag first, then tap here.",
+        "先在背包里选中"+ITEMS[id].zh+"，再点这里。");}
+  else say(who||"ge",en,zh);
+  sfx.click();
+}
+function wrongItem(){
+  sfx.error();
+  say("mei","Hmm, the "+ITEMS[S.selected].en+" doesn't help here. Let's try something else.",
+          "唔，"+ITEMS[S.selected].zh+"在这里用不上，换个试试。");
+  S.selected=null;renderInventory();
+}
+
+/* ================= hotspot logic ================= */
+function handleHotspot(id,el){
+  const sel=S.selected,f=S.flags;
+  switch(id){
+  case "clock":
+    sfx.click();addClue("clock","The clock stopped at 7:25 — breakfast time!","挂钟停在 7:25——早餐时间！");
+    openModal(modalHead("The Stopped Clock","停住的挂钟")+
+      '<div class="closeup-art"><div class="disc"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#fffaf0" stroke="#8a5a33" stroke-width="8"/><g fill="#8a5a33"><circle cx="60" cy="24" r="4"/><circle cx="96" cy="60" r="4"/><circle cx="60" cy="96" r="4"/><circle cx="24" cy="60" r="4"/></g><path d="M60 60 L42 40" stroke="#3a2418" stroke-width="8" stroke-linecap="round"/><path d="M60 60 L86 74" stroke="#f47c20" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="60" r="7" fill="#e63950"/></svg></div></div>'+
+      "<p>The clock stopped at <b>7:25</b>. Under it, someone carved: “Breakfast is at seven twenty-five!”"+
+      '<span class="zh">挂钟停在 <b>7:25</b>，下面刻着一行字：「早餐在七点二十五分！」</span></p>'+
+      '<div class="btn-row"><button class="big-btn" onclick="closeModal()">'+(S.lang==="en"?"7:25… noted!":"7:25……记住了！")+"</button></div>");
+    say("mei","Seven twenty-five… that number feels important.","七点二十五分……这个数字好像很重要。");
+    break;
+  case "painting":
+    sfx.click();addClue("painting","Painting order: Orange → Cherry → Puffer.","画的顺序：橘子 → 樱桃 → 河豚。");
+    openModal(modalHead("The Painting","这幅画")+
+      '<div class="symbols" style="margin:18px 0 6px">'+
+      ["orangeCharm","cherryCharm","pufferCharm"].map((c,i)=>
+        '<div style="text-align:center"><div style="width:84px;height:84px">'+icon(c)+'</div><b>'+(i+1)+"</b></div>").join(
+        '<div style="align-self:center;font-size:24px;font-weight:900;color:#f47c20">→</div>')+"</div>"+
+      "<p>Orange, Cherry, Puffer — painted left to right, like a secret order."+
+      '<span class="zh">橘子、樱桃、河豚——从左到右，像一个秘密顺序。</span></p>'+
+      '<div class="btn-row"><button class="big-btn" onclick="closeModal()">'+(S.lang==="en"?"Orange, Cherry, Puffer!":"橘子、樱桃、河豚！")+"</button></div>");
+    say("ge","Orange, Cherry, Puffer. That's us! Well, almost.","橘子、樱桃、河豚。这不就是我们嘛！差不多啦。");
+    break;
+  case "sofa":
+    if(!has("flashlight")&&!f.powered){
+      addItem("flashlight",el);renderSceneState();renderHotspots();
+      if(has("battery")){
+        removeItem("battery");setFlag("powered");
+        say("ge","A flashlight under the cushion — and the battery fits! It shines!",
+                "靠垫下有手电筒——电池正好装上，它亮啦！");
+      }else say("ge","A flashlight under the cushion! But it has no battery…",
+                     "靠垫下藏着手电筒！可是没有电池……");
+      showItemCloseup("flashlight");
+    }else{sfx.click();say("mei","So soft… no time for a nap, we have to escape!","好软呀……没时间午睡啦，我们要逃出去！");}
+    break;
+  case "rug":
+    if(!f.rugLifted){
+      setFlag("rugLifted");sfx.pop();renderSceneState();
+      addClue("rug","Note under the rug: “Cold food keeps secrets.”","地毯下的纸条：「冰冷的食物藏着秘密。」");
+      showNote("Under the Rug","地毯下面",
+        "“Cold food keeps secrets.<br>Warm hearts melt them.”",
+        "「冰冷的食物藏着秘密，<br>温暖的心能化开它们。」");
+      say("mei","A note under the rug! Cold food… the fridge?","地毯下有纸条！冰冷的食物……是冰箱吗？");
+    }else{sfx.click();say("ge","Just dust bunnies under here now.","下面只剩灰尘小兔子啦。");}
+    break;
+  case "cabinet":
+    if(f.brassTaken){sfx.click();say("mei","The cabinet is bright and empty now.","柜子现在亮堂堂的，空空的。");break;}
+    if(sel==="flashlight"&&f.powered){
+      setFlag("cabinetLit");setFlag("brassTaken");S.selected=null;
+      renderSceneState();addItem("brassKey",el);renderHotspots();
+      say("ge","The flashlight reveals… a brass key! To the study!","手电筒照亮了……一把黄铜钥匙！去书房！");
+      showItemCloseup("brassKey");
+    }else if(has("flashlight")&&f.powered)needItem("flashlight","","");
+    else if(has("flashlight")){sfx.click();
+      say("ge","It's pitch black in there. Our flashlight needs a battery first.",
+              "里面黑漆漆的。我们的手电筒得先装上电池。");}
+    else{sfx.click();
+      say("mei","Too dark to see inside. We need some light…","里面太黑了看不见，我们需要光……");}
+    break;
+  case "fireplace":
+    if(sel==="ice"){
+      removeItem("ice");sfx.fire();addItem("orangeCharm",el);renderSceneState();
+      say("mei","The ice melts… it's the Orange Charm! One of three!",
+              "冰化开啦……是橘子徽章！三枚里的第一枚！");
+      showItemCloseup("orangeCharm");
+    }else if(has("ice"))needItem("ice","","");
+    else{sfx.fire();say("ge","Warm and toasty. Perfect for melting something frozen…",
+                            "暖烘烘的，正适合化开冻住的东西……");}
+    break;
+  case "fridge":
+    if(f.fridgeOpen){sfx.click();say("mei","Yogurt, jam, and… no more secrets in here.","酸奶、果酱……这里没有秘密啦。");break;}
+    keypadPuzzle({en:"The Fridge Lock",zh:"冰箱密码锁",answer:"725",
+      desc:["A 3-digit lock. Someone set it to a time they would never forget…",
+            "三位密码锁。有人用了一个永远不会忘记的时间……"],
+      onWin:()=>{
+        setFlag("fridgeOpen");renderSceneState();renderHotspots();
+        addItem("ice",el,true);
+        if(has("flashlight")&&!f.powered){
+          setFlag("powered");sfx.pickup();celebrate();
+          say("ge","Inside: a battery — it fits the flashlight! And a frozen orange?",
+                  "里面有电池——正好装进手电筒！还有一个冰冻橘子？");
+        }else if(!f.powered){
+          addItem("battery",el,true);sfx.pickup();
+          say("mei","Inside: a battery and a frozen orange. Curious!","里面有电池和冰冻橘子，好奇怪！");
+        }else{sfx.pickup();say("mei","A frozen orange was hiding in the fridge!","冰箱里藏着一个冰冻橘子！");}
+        showItemCloseup("ice");
+      }});
+    break;
+  case "sink":
+    if(sel==="canEmpty"){
+      removeItem("canEmpty");addItem("canFull",el);sfx.splash();
+      show("sinkWater",true);setTimeout(()=>show("sinkWater",false),1600);
+      say("mei","Splash splash! The watering can is full.","哗啦哗啦！洒水壶装满啦。");
+    }else if(has("canEmpty"))needItem("canEmpty","","");
+    else if(has("canFull")){sfx.splash();say("ge","Our can is already full. A plant is waiting!","洒水壶已经满啦，有植物在等我们！");}
+    else{sfx.splash();say("mei","Splish splash! If only we had something to fill…","哗啦哗啦！要是有个东西能装水就好了……");}
+    break;
+  case "recipe":
+    sfx.click();addClue("recipe","Recipe: 3 oranges, 1 cherry, 4 petals.","食谱：3 个橘子、1 颗樱桃、4 片花瓣。");
+    openModal(modalHead("Grandma's Recipe","奶奶的食谱")+
+      '<div class="note-paper">Sunshine Tart<br>Orange × 3 &nbsp;·&nbsp; Cherry × 1 &nbsp;·&nbsp; Petals × 4<br>'+
+      '“Count the tart, and the safe will sing.”'+
+      '<div class="zh">阳光派：橘子 3 个 · 樱桃 1 颗 · 花瓣 4 片<br>「数一数派，保险箱就会唱歌。」</div></div>'+
+      '<div class="btn-row"><button class="big-btn" onclick="closeModal()">'+(S.lang==="en"?"3 · 1 · 4 — noted!":"3 · 1 · 4，记住了！")+"</button></div>");
+    say("ge","Three oranges, one cherry, four petals. Yummy numbers!","三个橘子、一颗樱桃、四片花瓣。好吃的数字！");
+    break;
+  case "drawer":
+    if(!f.drawerOpen){
+      setFlag("drawerOpen");renderSceneState();addItem("screwdriver",el);renderHotspots();
+      say("mei","A screwdriver in the drawer! Handy.","抽屉里有螺丝刀！真方便。");
+      showItemCloseup("screwdriver");
+    }else{sfx.click();say("ge","Forks, spoons… and one very bent straw.","叉子、勺子……还有一根弯弯的吸管。");}
+    break;
+  case "cupboard":
+    if(!f.cupboardOpen){
+      setFlag("cupboardOpen");renderSceneState();addItem("canEmpty",el);renderHotspots();
+      say("ge","A watering can! Some plant out there is thirsty.","洒水壶！外面的植物肯定渴了。");
+      showItemCloseup("canEmpty");
+    }else{sfx.click();say("mei","Cups and jam jars. No more treasure here.","杯子和果酱罐，这里没有宝藏啦。");}
+    break;
+  case "stove":
+    sfx.fire();say("ge","The soup smells amazing… focus, Lu Ge, focus! Escape first!",
+                       "汤好香呀……专注，噜哥，专注！先逃出去！");
+    break;
+  case "fruit":
+    sfx.click();say("mei","Three oranges and two cherries. Almost like the recipe…",
+                        "三个橘子、两颗樱桃。跟食谱有点像呢……");
+    break;
+  case "bookshelf":
+    sfx.click();
+    if(!f.bookRead){
+      setFlag("bookRead");
+      addClue("book","Torn page: “The plant drinks first, then the sun wakes.”",
+                  "残页：「植物先喝水，太阳才醒来。」");
+      showNote("A Loose Book","一本松动的书",
+        "“…the plant drinks first,<br>then the sun wakes<br>and gives up its cherry.”",
+        "「……植物先喝水，<br>太阳才醒来，<br>交出它的樱桃。」");
+      say("mei","A torn page! The plant drinks first… the greenhouse!","一张残页！植物先喝水……是花房！");
+    }else say("ge","Storybooks, cookbooks, and one book about naps. My favourite.",
+                   "故事书、食谱，还有一本讲午睡的书。我的最爱。");
+    break;
+  case "window":
+    sfx.click();say("mei","The sun is setting over the cherry trees. We have to hurry!",
+                        "太阳要落在樱桃树后面啦，我们得快点！");
+    break;
+  case "desk":
+    if(f.deskOpen){sfx.click();say("ge","The drawer is open and empty now.","抽屉打开啦，里面空空的。");break;}
+    sfx.click();symbolPuzzle();
+    break;
+  case "globe":
+    sfx.pop();
+    const g=document.getElementById("globeBall");
+    if(g){g.style.transformOrigin="664px 288px";g.animate(
+      [{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],
+      {duration:1100,easing:"cubic-bezier(.2,.8,.3,1)"});}
+    say("ge","Spin! One day we'll travel the whole world — after we escape this cottage.",
+            "转起来！总有一天我们要环游世界——先逃出这间小屋再说。");
+    break;
+  case "vent":
+    if(f.ventOpen){
+      if(!has("pufferCharm")&&!S.gems.pufferCharm){
+        addItem("pufferCharm",el);renderSceneState();renderHotspots();
+        say("mei","The Puffer Charm was hiding in the vent!","河豚徽章藏在通风口里！");
+        showItemCloseup("pufferCharm");
+      }else{sfx.click();say("ge","Just a gentle breeze in there now.","里面只剩轻轻的风啦。");}
+      break;
+    }
+    if(sel==="screwdriver"){
+      setFlag("ventOpen");S.selected=null;sfx.unlock();renderSceneState();renderHotspots();
+      say("ge","Screws out! Something round and cute is hiding inside… tap it!",
+              "螺丝拧下来啦！里面藏着圆圆的可爱东西……点它！");
+    }else if(has("screwdriver"))needItem("screwdriver","","");
+    else{sfx.click();say("mei","The vent is screwed shut. We need a screwdriver.","通风口用螺丝封着，我们需要螺丝刀。");}
+    break;
+  case "safe":
+    if(f.safeOpen){
+      if(!has("goldenKey")&&!S.keyIn){
+        addItem("goldenKey",el);renderSceneState();renderHotspots();
+        say("ge","The Golden Key! The garden door is waiting!","金钥匙！花园门在等我们！");
+        showItemCloseup("goldenKey");
+      }else{sfx.click();say("mei","The safe is empty. We got the treasure!","保险箱空啦，宝藏到手！");}
+      break;
+    }
+    keypadPuzzle({en:"The Safe",zh:"保险箱",answer:"314",
+      desc:["A 3-digit lock. Grandma's recipe might know the numbers…",
+            "三位密码锁。奶奶的食谱里也许藏着数字……"],
+      onWin:()=>{
+        setFlag("safeOpen");renderSceneState();renderHotspots();
+        say("mei","It opened! Something golden is shining inside — tap the safe!",
+                "打开啦！里面有金色的东西在闪光——点保险箱！");
+      }});
+    break;
+  case "plant":
+    if(f.plantBloomed){sfx.click();
+      say("mei","The sunflower is smiling. Thank you for the water!","向日葵在笑呢，谢谢你的水！");break;}
+    if(sel==="canFull"){
+      removeItem("canFull");addItem("canEmpty",null,true);S.selected=null;
+      setFlag("plantBloomed");sfx.splash();renderSceneState();renderHotspots();celebrate();
+      say("ge","It bloomed! And look — a Cherry Charm in its leaves!",
+              "开花啦！快看——叶子上有樱桃徽章！");
+      setTimeout(()=>{
+        if(!has("cherryCharm")&&!S.gems.cherryCharm){
+          addItem("cherryCharm",el);renderSceneState();
+          showItemCloseup("cherryCharm");
+        }
+      },650);
+    }else if(has("canFull"))needItem("canFull","","");
+    else if(has("canEmpty")){sfx.click();
+      say("mei","The plant is thirsty, but our can is empty. Fill it at the kitchen sink!",
+              "植物渴了，可是洒水壶是空的。去厨房水槽装水！");}
+    else{sfx.click();
+      say("ge","This little plant is so thirsty its leaves are drooping…",
+              "这棵小植物渴得叶子都垂下来了……");}
+    break;
+  case "bench":
+    sfx.click();say("mei","Seed packets: cherries and oranges. This cottage loves fruit!",
+                        "种子包：樱桃和橘子。这间小屋超爱水果！");
+    break;
+  case "birdhouse":
+    sfx.chirp();say("mei","Hello, little bird! Do you know the way out? …She says: keep going!",
+                        "你好呀小鸟！你知道怎么出去吗？……她说：继续加油！");
+    break;
+  case "fountain":
+    sfx.splash();say("ge","Sparkly fountain water. The plant prefers kitchen water, though.",
+                         "喷泉水亮晶晶的，不过植物更喜欢厨房的水。");
+    break;
+  case "door":
+    if(!f.vinesCut){
+      if(sel==="shears"){
+        setFlag("vinesCut");S.selected=null;sfx.unlock();renderSceneState();renderHotspots();celebrate();
+        say("ge","Snip snip! The vines fall away — there's the garden door!",
+                "咔嚓咔嚓！藤蔓掉下来啦——花园门露出来了！");
+        setTimeout(doorPuzzle,700);
+      }else if(has("shears"))needItem("shears","","");
+      else{sfx.click();
+        say("mei","Thick vines cover the garden door. We need something sharp to cut them.",
+                "粗藤蔓盖住了花园门，我们需要锋利的东西剪掉它们。");}
+    }else{sfx.click();doorPuzzle();}
+    break;
+  default:
+    sfx.click();
+  }
+  renderObjective();
+}
+function deskDrawerWin(){
+  setFlag("deskOpen");renderSceneState();
+  const el=document.querySelector(".hotspot");
+  addItem("shears",el);renderHotspots();
+  say("mei","Orange, Cherry, Puffer — it opened! Garden shears inside!",
+          "橘子、樱桃、河豚——打开啦！里面是园艺剪！");
+  showItemCloseup("shears");
+}
+
+/* ================= timer & win ================= */
+function fmt(s){const m=Math.floor(s/60),r=s%60;
+  return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");}
+function totalTime(){return S.seconds+S.penalty;}
+function tickTimer(){$("#timer").textContent=fmt(totalTime());}
+function startTimer(){
+  clearInterval(S.timerId);
+  S.timerId=setInterval(()=>{if(S.started&&!S.won){S.seconds++;tickTimer();}},1000);
+}
+function winGame(){
+  closeModal();S.won=true;setFlag("doorOpened");
+  S.room="greenhouse";
+  document.querySelectorAll(".scene").forEach(el=>el.classList.toggle("active",el.dataset.room==="greenhouse"));
+  renderRooms();renderHotspots();renderSceneState();
+  sfx.creak();celebrate();
+  say("ge","We did it! Fresh air, cherry blossoms — we're free!",
+          "我们做到啦！新鲜空气、樱桃花——我们自由啦！");
+  setTimeout(()=>{sfx.win();confettiBurst();celebrate();},650);
+  setTimeout(showWin,2100);
+}
+function starSVG(on){
+  return '<svg viewBox="0 0 64 64" class="'+(on?"":"off")+'"><path d="M32 4 L40 24 L61 25 L44 38 L50 59 L32 47 L14 59 L20 38 L3 25 L24 24Z" fill="#ffc93c" stroke="#c47b12" stroke-width="3" stroke-linejoin="round"/></svg>';
+}
+function showWin(){
+  const t=totalTime();
+  const stars=(t<=420&&S.hints<=2)?3:(t<=720&&S.hints<=5)?2:1;
+  const titles={3:["Escape Masters!","逃脱大师！"],2:["Brilliant Escape!","精彩逃脱！"],1:["You Escaped!","成功逃脱！"]};
+  const m=$("#modal");m.className="modal win-card";
+  m.innerHTML='<div class="start-cast" style="margin:0">'+
+    '<div class="ch ge"><svg viewBox="0 0 200 228" style="height:118px;width:auto"><use href="#luGe"/></svg></div>'+
+    '<div class="ch mei"><svg viewBox="0 0 200 228" style="height:102px;width:auto"><use href="#luMei"/></svg></div></div>'+
+    "<h2>"+titles[stars][0]+'<span class="zh">'+titles[stars][1]+"</span></h2>"+
+    '<div class="stars">'+starSVG(stars>=1)+starSVG(stars>=2)+starSVG(stars>=3)+"</div>"+
+    "<p>Lu Ge &amp; Lu Mei escaped the Orange Cottage before sunset. The cherry blossoms applaud!"+
+    '<span class="zh">噜哥噜妹在日落前逃出了橘子小屋，樱桃花都在鼓掌！</span></p>'+
+    '<div class="stat-grid">'+
+    "<div><b>"+fmt(t)+"</b><span>TIME · 用时</span></div>"+
+    "<div><b>"+S.hints+"</b><span>HINTS · 提示</span></div>"+
+    "<div><b>"+S.clicks+"</b><span>TAPS · 点击</span></div></div>"+
+    '<div class="btn-row"><button class="big-btn" id="againBtn">'+(S.lang==="en"?"Play again":"再玩一次")+"</button>"+
+    '<button class="ghost-btn" id="copyBtn">'+(S.lang==="en"?"Copy result":"复制成绩")+"</button></div>";
+  $("#overlay").classList.add("open");
+  $("#againBtn").addEventListener("click",()=>{closeModal();resetGame(true);});
+  $("#copyBtn").addEventListener("click",()=>{
+    const txt="Lu Ge & Lu Mei: The Orange Cottage Escape — I escaped in "+fmt(t)+
+      " with "+S.hints+" hints and earned "+"★".repeat(stars)+"☆".repeat(3-stars)+
+      "! 噜哥噜妹密室逃脱，我用时 "+fmt(t)+" 成功逃脱！";
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(txt).then(()=>toast(S.lang==="en"?"Result copied!":"成绩已复制！"));
+    else toast(txt);
+  });
+}
+function confettiBurst(){
+  const cv=$("#confetti"),ctx=cv.getContext("2d");
+  cv.width=innerWidth;cv.height=innerHeight;
+  const colors=["#f47c20","#ffc93c","#ff8fa3","#7cc24a","#4db8e8","#e63950","#fff3c4"];
+  const parts=[];
+  for(let i=0;i<190;i++)parts.push({
+    x:Math.random()*cv.width,y:-30-Math.random()*cv.height*.45,
+    w:6+Math.random()*8,h:8+Math.random()*10,
+    vy:2.2+Math.random()*3.4,vx:-1.6+Math.random()*3.2,
+    rot:Math.random()*Math.PI,vr:-.14+Math.random()*.28,
+    c:colors[i%colors.length],circle:Math.random()<.35});
+  const t0=performance.now();
+  (function frame(now){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{
+      p.x+=p.vx+Math.sin(now/420+p.rot)*1.1;p.y+=p.vy;p.rot+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;
+      if(p.circle){ctx.beginPath();ctx.arc(0,0,p.w/2,0,7);ctx.fill();}
+      else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(now-t0<4200)requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+
+/* ================= start / reset / journal ================= */
+function showStart(){
+  const m=$("#modal");m.className="modal start-card";
+  let petals="";
+  for(let i=0;i<14;i++)petals+='<span class="petal" style="left:'+(4+Math.random()*92)+'%;top:-10px;width:'+
+    (9+Math.random()*9)+'px;height:'+(9+Math.random()*9)+'px;animation-duration:'+(3.4+Math.random()*3.4)+
+    's;animation-delay:'+(Math.random()*3)+'s"></span>';
+  m.innerHTML='<div class="start-hero"><div class="sun"></div>'+petals+
+    '<div class="tag">A cozy escape-room adventure · 温馨密室逃脱大冒险</div>'+
+    "<h1>Lu Ge &amp; Lu Mei<br>The Orange Cottage Escape"+
+    '<span class="zh">噜哥噜妹 · 橘子小屋大逃脱</span></h1>'+
+    '<div class="start-cast"><div class="ch ge"><svg viewBox="0 0 200 228"><use href="#luGe"/></svg></div>'+
+    '<div class="ch mei"><svg viewBox="0 0 200 228"><use href="#luMei"/></svg></div></div></div>'+
+    '<div class="start-body">'+
+    "<p>Oh no — the cottage door clicked shut and the garden gate is locked with <b>three charms</b> and a <b>golden key</b>. Explore four rooms, solve the puzzles, and escape before sunset!"+
+    '<span class="zh">糟糕——小屋的门咔哒锁上了，花园门被<b>三枚徽章</b>和一把<b>金钥匙</b>锁住。探索四个房间，解开谜题，在日落前逃出去！</span></p>'+
+    '<div class="howto">'+
+    "<div><b>1 · Explore 探索</b>Tap the glowing spots in each room.<span class='zh'>点每个房间的发光处。</span></div>"+
+    "<div><b>2 · Collect 收集</b>Tap an item in your bag, then tap where to use it.<span class='zh'>先点背包道具，再点使用的地方。</span></div>"+
+    "<div><b>3 · Escape 逃脱</b>Stuck? Hints cost +0:30. Faster = more stars!<span class='zh'>卡住了？提示 +0:30，越快星星越多！</span></div>"+
+    "</div>"+
+    '<button class="big-btn" id="startBtn" style="font-size:20px;padding:15px 44px">▶ '+
+    (S.lang==="en"?"Start escaping!":"开始逃脱！")+"</button>"+
+    '<p style="font-size:12.5px;color:#8a6a52;margin-top:12px">Best with sound on · 建议打开声音 · EN / 中文</p>'+
+    "</div>";
+  $("#overlay").classList.add("open");
+  $("#startBtn").addEventListener("click",()=>{
+    audio();sfx.pickup();closeModal();
+    S.started=true;startTimer();tickTimer();renderObjective();
+    say("mei","The door locked itself! Lu Ge, we have to find the three charms and the golden key!",
+            "门自己锁上了！噜哥，我们要找到三枚徽章和金钥匙！");
+    setTimeout(()=>{if(S.started&&!S.won&&S.clicks===0)
+      say("ge","Let's look around the living room first. Tap a glowing spot!",
+              "先看看客厅吧，点一个发光处！");},5200);
+  });
+}
+function resetGame(autoStart){
+  const lang=S.lang,sound=S.sound;
+  S=freshState();S.lang=lang;S.sound=sound;
+  document.querySelectorAll(".scene").forEach(el=>el.classList.toggle("active",el.dataset.room==="living"));
+  renderRooms();renderHotspots();renderSceneState();tickTimer();
+  if(autoStart){
+    S.started=true;startTimer();
+    say("mei","Back in the cottage! This time we'll be even faster!","又回到小屋啦！这次我们会更快的！");
+  }else showStart();
+}
+$("#restartBtn").addEventListener("click",()=>{
+  sfx.click();
+  openModal(modalHead("Restart the escape?","重新开始逃脱？")+
+    "<p>Your progress and timer will reset."+'<span class="zh">进度和计时都会清零。</span></p>'+
+    '<div class="btn-row"><button class="big-btn" id="yesRestart">'+(S.lang==="en"?"Yes, restart":"是的，重开")+"</button>"+
+    '<button class="ghost-btn" onclick="closeModal()">'+(S.lang==="en"?"Keep playing":"继续玩")+"</button></div>");
+  $("#yesRestart").addEventListener("click",()=>{closeModal();resetGame(true);});
+});
+$("#journalBtn").addEventListener("click",()=>{
+  sfx.click();
+  const list=S.clues.length
+    ? S.clues.map(c=>"<li>"+c.en+'<span class="zh">'+c.zh+"</span></li>").join("")
+    : '<li class="empty">No clues yet — explore and tap glowing spots!<span class="zh">还没有线索——去探索发光处吧！</span></li>';
+  openModal(modalHead("Clue Journal","线索本")+'<ul class="journal-list">'+list+"</ul>"+
+    '<div class="btn-row"><button class="big-btn" onclick="closeModal()">'+(S.lang==="en"?"Back to escaping":"继续逃脱")+"</button></div>");
+});
+$("#soundBtn").addEventListener("click",()=>{
+  S.sound=!S.sound;
+  $("#soundBtn").textContent=S.sound?"♪":"— ♪ —";
+  if(S.sound)sfx.pop();
+  toast(S.sound?(S.lang==="en"?"Sound on":"声音开"):(S.lang==="en"?"Sound off":"声音关"));
+});
+$("#dotsBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("no-dots");sfx.click();
+  toast(document.body.classList.contains("no-dots")
+    ?(S.lang==="en"?"Hard mode: dots hidden":"困难模式：光点隐藏")
+    :(S.lang==="en"?"Dots shown":"光点显示"));
+});
+$("#langBtn").addEventListener("click",()=>{
+  S.lang=S.lang==="en"?"zh":"en";sfx.click();
+  $("#langBtn").textContent=S.lang==="en"?"中文":"EN";
+  $("#hintLab").textContent=S.lang==="en"?"Hint":"提示";
+  $("#journalLab").textContent=S.lang==="en"?"Clues":"线索";
+  $("#bagLab").textContent=S.lang==="en"?"Bag":"背包";
+  renderRooms();renderHotspots();renderSceneState();
+  if(S.lastMsg)say(S.lastMsg.who,S.lastMsg.en,S.lastMsg.zh);
+});
+
+/* ================= init ================= */
+(function init(){
+  const holder=$("#scenes");
+  Object.keys(SCENES).forEach(r=>{
+    const d=document.createElement("div");
+    d.className="scene"+(r==="living"?" active":"");
+    d.dataset.room=r;d.innerHTML=SCENES[r];
+    holder.appendChild(d);
+  });
+  /* fill bookshelf with colorful books */
+  const books=document.getElementById("books");
+  if(books){
+    const cols=["#e63950","#f47c20","#ffc93c","#57a639","#4db8e8","#7a3b69","#ff8fa3","#14655e"];
+    let svg="",seed=7;
+    const rnd=()=>{seed=(seed*37+11)%97;return seed/97;};
+    [140,218,294].forEach(base=>{
+      let x=66;
+      while(x<208){
+        const w=13+rnd()*13,h=48+rnd()*18;
+        if(!(base===294&&x>88&&x<128))
+          svg+='<rect x="'+x.toFixed(0)+'" y="'+(base-h).toFixed(0)+'" width="'+w.toFixed(0)+
+               '" height="'+h.toFixed(0)+'" rx="3" fill="'+cols[Math.floor(rnd()*cols.length)]+'"/>'+
+               '<rect x="'+(x+3).toFixed(0)+'" y="'+(base-h+7).toFixed(0)+'" width="'+(w-6).toFixed(0)+
+               '" height="5" fill="#fff3c4" opacity=".8"/>';
+        x+=w+3;
+      }
+    });
+    books.innerHTML=svg;
+  }
+  /* floating dust motes */
+  const stage=$("#stage");
+  for(let i=0;i<16;i++){
+    const d=document.createElement("span");d.className="dust";
+    const sz=5+Math.random()*11;
+    d.style.width=sz+"px";d.style.height=sz+"px";
+    d.style.left=(Math.random()*96)+"%";d.style.top=(30+Math.random()*62)+"%";
+    d.style.animationDuration=(6+Math.random()*8)+"s";
+    d.style.animationDelay=(-Math.random()*8)+"s";
+    stage.appendChild(d);
+  }
+  /* gentle parallax */
+  if(matchMedia("(pointer:fine)").matches){
+    stage.addEventListener("mousemove",e=>{
+      const r=stage.getBoundingClientRect();
+      const dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+      document.querySelectorAll(".scene.active").forEach(el=>{
+        el.style.transform="scale(1.03) translate("+(-dx*12)+"px,"+(-dy*8)+"px)";});
+      $("#cast").style.transform="translate("+(dx*7)+"px,0)";
+    });
+    stage.addEventListener("mouseleave",()=>{
+      document.querySelectorAll(".scene").forEach(el=>el.style.transform="");
+      $("#cast").style.transform="";
+    });
+  }
+  renderRooms();renderHotspots();renderSceneState();tickTimer();
+  say("ge","Hi! We're Lu Ge and Lu Mei. Ready to escape the Orange Cottage?",
+          "嗨！我们是噜哥和噜妹，准备好逃出橘子小屋了吗？");
+  showStart();
+})();
+</script>
+</body>
+</html>
