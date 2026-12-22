@@ -495,7 +495,7 @@ const ITEMS={
   ice:{en:"Frozen Orange",zh:"冰冻橘子",desc:["An orange charm frozen inside a block of ice. Something warm could melt it…","冰块里冻着一枚橘子徽章，找个暖和的地方化开它……"]},
   orangeCharm:{en:"Orange Charm",zh:"橘子徽章",desc:["The Orange Charm! It fits one of the slots on the garden door.","橘子徽章！正好能嵌进花园门的一个凹槽。"]},
   cherryCharm:{en:"Cherry Charm",zh:"樱桃徽章",desc:["The Cherry Charm, warm from the sunflower's heart.","樱桃徽章，还带着向日葵的暖意。"]},
-  pufferCharm:{en:"Puffer Charm",zh:"河豚徽章",desc:["The Puffer Charm — just like the one on Lu Ge's bag!","河豚徽章——和噜哥包包上的一模一样！"]},
+  pufferCharm:{en:"Pufferfish Charm",zh:"河豚徽章",desc:["The Pufferfish Charm — just like the one on Lu Ge's bag!","河豚徽章——和噜哥包包上的一模一样！"]},
   brassKey:{en:"Brass Key",zh:"黄铜钥匙",desc:["A heavy brass key. It must open the study.","一把沉甸甸的黄铜钥匙，应该能开书房。"]},
   goldenKey:{en:"Golden Key",zh:"金钥匙",desc:["The Golden Key to the garden door. Almost free!","花园门的金钥匙，马上就能出去了！"]},
   screwdriver:{en:"Screwdriver",zh:"螺丝刀",desc:["A red screwdriver. Perfect for stubborn screws.","一把红色螺丝刀，专治不听话的螺丝。"]},
@@ -1497,7 +1497,7 @@ function handleHotspot(id,el){
     if(f.ventOpen){
       if(!has("pufferCharm")&&!S.gems.pufferCharm){
         addItem("pufferCharm",el);renderSceneState();renderHotspots();
-        say("mei","The Puffer Charm was hiding in the vent!","河豚徽章藏在通风口里！");
+        say("mei","The Pufferfish Charm was hiding in the vent!","河豚徽章藏在通风口里！");
         showItemCloseup("pufferCharm");
       }else{sfx.click();say("ge","Just a gentle breeze in there now.","里面只剩轻轻的风啦。");}
       break;
@@ -1725,7 +1725,7 @@ $("#journalBtn").addEventListener("click",()=>{
   const list=S.clues.length
     ? S.clues.map(c=>"<li>"+c.en+'<span class="zh">'+c.zh+"</span></li>").join("")
     : '<li class="empty">No clues yet — explore and tap glowing spots!<span class="zh">还没有线索——去探索发光处吧！</span></li>';
-  openModal(modalHead("Clue Journal","线索本")+'<ul class="journal-list">'+list+"</ul>"+
+  openModal(modalHead("Clue Notebook — Journal","线索本")+'<ul class="journal-list">'+list+"</ul>"+
     '<div class="btn-row"><button class="big-btn" onclick="closeModal()">'+(S.lang==="en"?"Back to escaping":"继续逃脱")+"</button></div>");
 });
 $("#soundBtn").addEventListener("click",()=>{
